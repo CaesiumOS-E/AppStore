@@ -2,7 +2,7 @@
 
     <style name="Theme.Apps.DayNight" parent="Theme.Apps" />
 
-    <style name="Theme.Apps" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Apps" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
