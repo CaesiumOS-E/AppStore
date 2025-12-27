@@ -51,8 +51,8 @@ android {
             "\"${System.getenv("REPO_BASE_URL") ?: "https://apps.grapheneos.org"}\"")
 
         buildConfigField(String::class.java.name, "REPO_PUBLIC_KEY", "\"${
-            System.getenv("REPO_PUBLIC_KEY") ?: "RWQtZwEu1br1lMh911L3yPOs97cQb9LOks/ALBbqGl21ul695ocWR/ir"
-        }\"")
+                System.getenv("REPO_PUBLIC_KEY") ?: "RWQtZwEu1br1lMh911L3yPOs97cQb9LOks/ALBbqGl21ul695ocWR/ir"
+            }\"")
 
         buildConfigField(String::class.java.name, "REPO_KEY_VERSION",
             "\"${System.getenv("REPO_KEY_VERSION") ?: "0"}\"")
@@ -84,10 +84,10 @@ android {
 
     packaging {
         resources.excludes.addAll(listOf(
-            "META-INF/versions/*/OSGI-INF/MANIFEST.MF",
-            "org/bouncycastle/pqc/**.properties",
-            "org/bouncycastle/x509/**.properties",
-        ))
+                "META-INF/versions/*/OSGI-INF/MANIFEST.MF",
+                "org/bouncycastle/pqc/**.properties",
+                "org/bouncycastle/x509/**.properties",
+            ))
     }
 }
 
