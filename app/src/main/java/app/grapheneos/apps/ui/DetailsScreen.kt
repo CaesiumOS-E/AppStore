@@ -1,6 +1,7 @@
 package app.grapheneos.apps.ui
 
 import android.app.PendingIntent
+import android.content.pm.PackageInfo
 import android.content.pm.VersionedPackage
 import android.os.Bundle
 import android.text.Html
@@ -8,6 +9,7 @@ import android.text.Spanned
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
@@ -25,6 +27,7 @@ import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.DependencyResolutionException
 import app.grapheneos.apps.core.PackageState
+import app.grapheneos.apps.core.PackageState.Status
 import app.grapheneos.apps.core.PkgInstallerStatusReceiver
 import app.grapheneos.apps.core.RPackage
 import app.grapheneos.apps.core.appContext
@@ -188,25 +191,29 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
 
     private var prevStatus: PackageState.Status? = null
 
-    fun setupButtons(status: PackageState.Status) {
+    fun setupButtons(status: Status) {
         if (status == prevStatus) {
             return
         }
+        val pkgInfo = pkgState.osPackageInfo
         val views = views()
         val secondary = views.secondaryActionBtn
-        when (status) {
-            PackageState.Status.NOT_INSTALLED,
-            PackageState.Status.DISABLED ->
-                secondary.isGone = true
-
-            PackageState.Status.OUT_OF_DATE,
-            PackageState.Status.UP_TO_DATE -> {
-                setAction(secondary, R.string.settings) {
-                    startActivity(appDetailsIntent(pkgName))
+        if (pkgInfo != null) {
+            if (status == PackageState.Status.NOT_INSTALLED || status == PackageState.Status.DISABLED || pkgInfo!!.isSystemPackage() && !pkgInfo!!.isUpdatedSystemPackage()) {
+                setAction(secondary, R.string.menu_item_uninstall_updates) {
+                    secondary.isGone = true
+                }
+            } else if (pkgInfo!!.isUpdatedSystemPackage()) {
+                setAction(secondary, R.string.menu_item_uninstall_updates) {
+                    uninstall()
+                }
+            } else {
+                setAction(secondary, R.string.menu_item_uninstall) {
+                    uninstall()
                 }
             }
-
-            else -> {}
+        } else {
+            secondary.isGone = true
         }
         val primary = views.primaryActionBtn
         when (status) {
@@ -235,7 +242,7 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 }
                 // TODO: installer session in "pending user action" state may get stuck if the
                 //  OS confirmation UI fails to update its state. Allow cancelling such sessions.
-                secondary.isEnabled = task != null && !task.jobReferenceForMainThread.isCancelled
+                //secondary.isEnabled = task != null && !task.jobReferenceForMainThread.isCancelled
                 primary.isGone = true
             }
 
@@ -289,8 +296,8 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         return when (menuItem.itemId) {
-            R.id.uninstall -> {
-                uninstall()
+            R.id.settings -> {
+                startActivity(appDetailsIntent(pkgName))
                 true
             }
 
@@ -302,25 +309,6 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
             }
 
             else -> super.onMenuItemSelected(menuItem)
-        }
-    }
-
-    override fun onPrepareMenu(menu: Menu) {
-        val pkgInfo = pkgState.osPackageInfo
-
-        menu.forEach { menuItem ->
-            when (menuItem.itemId) {
-                R.id.uninstall -> {
-                    var available = false
-                    if (pkgInfo != null) {
-                        available = !pkgInfo.isSystemPackage() || pkgInfo.isUpdatedSystemPackage()
-                        if (pkgInfo.isUpdatedSystemPackage()) {
-                            menuItem.setTitle(R.string.menu_item_uninstall_updates)
-                        }
-                    }
-                    menuItem.setAvailable(available)
-                }
-            }
         }
     }
 
