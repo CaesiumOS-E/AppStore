@@ -1,6 +1,8 @@
 package app.grapheneos.apps.ui
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -10,7 +12,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import androidx.viewbinding.ViewBinding
 import app.grapheneos.apps.NavGraphDirections
 import app.grapheneos.apps.R
@@ -20,14 +21,20 @@ import app.grapheneos.apps.databinding.PackageListItemBinding
 import app.grapheneos.apps.util.maybeSetText
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.google.android.material.divider.MaterialDividerItemDecoration
+import com.google.android.material.listitem.ListItemViewHolder
+import kotlin.math.roundToInt
 
-class ViewBindingVH<T : ViewBinding>(val binding: T) : ViewHolder(binding.root)
+class ViewBindingVH<T : ViewBinding>(val binding: T) : ListItemViewHolder(binding.root)
 
-class PackageListAdapter(val fragment: Fragment) : RecyclerView.Adapter<ViewBindingVH<PackageListItemBinding>>() {
+class PackageListAdapter(val fragment: Fragment) :
+    RecyclerView.Adapter<ViewBindingVH<PackageListItemBinding>>() {
     init {
         setHasStableIds(true)
     }
+
     var list = emptyList<PackageState>(); private set
+
     @SuppressLint("NotifyDataSetChanged")
     fun updateList(v: List<PackageState>) {
         list = v
@@ -44,6 +51,7 @@ class PackageListAdapter(val fragment: Fragment) : RecyclerView.Adapter<ViewBind
     override fun onBindViewHolder(holder: ViewBindingVH<PackageListItemBinding>, position: Int) {
         val item = list[position]
 
+        holder.bind()
         holder.binding.set(fragment, item)
     }
 
@@ -119,3 +127,14 @@ fun PackageListItemBinding.setOnClickListener(fragment: Fragment) {
         fragment.findNavController().navigate(NavGraphDirections.actionToDetailsScreen(pkgName))
     }
 }
+
+internal fun listSpacer(
+    context: Context,
+    thicknessDp: Int,
+    orientation: Int = LinearLayoutManager.VERTICAL
+): MaterialDividerItemDecoration =
+    MaterialDividerItemDecoration(context, orientation).apply {
+        val thickness = thicknessDp * context.resources.displayMetrics.density
+        dividerThickness = thickness.roundToInt()
+        dividerColor = Color.TRANSPARENT
+    }
