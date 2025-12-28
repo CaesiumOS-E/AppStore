@@ -54,9 +54,7 @@ class UpdateCheckJob : JobService() {
             } else {
                 val outdatedPackageGroups = collectOutdatedPackageGroups()
 
-                if (outdatedPackageGroups.isEmpty()) {
-                    showAllUpToDateNotification()
-                } else {
+                if (!outdatedPackageGroups.isEmpty()) {
                     showUpdatesAvailableNotification(outdatedPackageGroups)
 
                     AutoUpdatePrefs.maybeScheduleAutoUpdateJob()
@@ -122,19 +120,6 @@ class UpdateCheckJob : JobService() {
             setStyle(Notification.BigTextStyle())
             show(Notifications.ID_AUTO_UPDATE_JOB_STATUS)
         }
-    }
-}
-
-fun showAllUpToDateNotification() {
-    if (PackageStates.numberOfInstallTasks() != 0) {
-        return
-    }
-
-    Notifications.builder(Notifications.CH_AUTO_UPDATE_ALL_UP_TO_DATE).run {
-        setSmallIcon(R.drawable.ic_check)
-        setContentTitle(R.string.notif_auto_update_all_up_to_date)
-        setAutoCancel(false)
-        show(Notifications.ID_AUTO_UPDATE_JOB_STATUS)
     }
 }
 

@@ -48,7 +48,6 @@ object Notifications {
         val manager = notificationManager
 
         val autoUpdateChannels = listOf(
-            ch(CH_AUTO_UPDATE_ALL_UP_TO_DATE, R.string.notif_auto_update_all_up_to_date, IMPORTANCE_MIN),
             ch(CH_AUTO_UPDATE_UPDATES_AVAILABLE, R.string.notif_ch_updates_available),
             ch(CH_AUTO_UPDATE_UPDATED_PACKAGES, R.string.notif_ch_auto_update_updated_packages),
             ch(CH_AUTO_UPDATE_CONFIRMATION_REQUIRED, R.string.notif_ch_auto_update_confirmation_required),

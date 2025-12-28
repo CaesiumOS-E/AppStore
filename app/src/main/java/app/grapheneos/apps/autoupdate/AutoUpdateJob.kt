@@ -49,9 +49,7 @@ class AutoUpdateJob : JobService() {
             } else {
                 val outdatedPackageGroups = collectOutdatedPackageGroups()
 
-                if (outdatedPackageGroups.isEmpty()) {
-                    showAllUpToDateNotification()
-                } else {
+                if (!outdatedPackageGroups.isEmpty()) {
                     Notifications.cancel(Notifications.ID_AUTO_UPDATE_JOB_STATUS)
 
                     val jobs = startPackageUpdate(installParams, outdatedPackageGroups)
