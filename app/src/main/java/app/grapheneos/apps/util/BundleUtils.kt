@@ -30,21 +30,10 @@ inline fun <reified T : Parcelable> Bundle.maybeGetParcelable(key: String): T? {
     }
 }
 
-inline fun <reified T : Parcelable> Bundle.getParcelableOrThrow(key: String): T = maybeGetParcelable<T>(key)!!
+inline fun <reified T : Parcelable> Bundle.getParcelableOrThrow(key: String): T =
+    maybeGetParcelable<T>(key)!!
 
-inline fun <reified T : Parcelable> Bundle.maybeGetParcelableArray(key: String): Array<T>? {
-    if (Build.VERSION.SDK_INT >= 34) {
-        return getParcelableArray(key, T::class.java)
-    } else {
-        @Suppress("DEPRECATION", "UNCHECKED_CAST")
-        return getParcelableArray(key) as Array<T>?
-    }
-}
-
-inline fun <reified T : Parcelable> Bundle.getParcelableArrayOrThrow(key: String): Array<T> =
-    maybeGetParcelableArray(key)!!
-
-fun <T : Parcelable> Bundle.putParcelable2(key: String, obj : T) {
+fun <T : Parcelable> Bundle.putParcelable2(key: String, obj: T) {
     putByteArray(key, marshallParcelable(obj))
 }
 
@@ -91,7 +80,7 @@ fun unmarshallParcelableInner(bytes: ByteArray, type: Class<out Parcelable>): Pa
         if (obj is Bundle) {
             obj.classLoader = ApplicationImpl::class.java.classLoader
         }
-        return obj as Parcelable
+        return obj
     } finally {
         parcel.recycle()
     }

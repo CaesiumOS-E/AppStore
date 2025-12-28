@@ -65,7 +65,7 @@ class ScopedFileDescriptor(val v: FileDescriptor) : AutoCloseable {
     // Needed for accessing the int value of fd.
     // Strangely, access to int value of FileDescriptor is restricted behind hidden and discouraged
     // FileDescriptor.getInt$(), but is part of public API of ParcelFileDescriptor
-    fun dupToPfd() = ParcelFileDescriptor.dup(v)
+    fun dupToPfd(): ParcelFileDescriptor? = ParcelFileDescriptor.dup(v)
 
     override fun close() {
         try {

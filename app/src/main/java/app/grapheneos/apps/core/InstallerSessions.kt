@@ -2,7 +2,6 @@ package app.grapheneos.apps.core
 
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageInstaller.SessionParams
-import android.os.Build
 import android.util.Log
 import android.util.SparseArray
 import app.grapheneos.apps.BuildConfig
@@ -63,7 +62,10 @@ object InstallerSessions {
             PackageStates.repo.translateManifestPackageName(sessionInfo.appPackageName!!)
 
         for (sessionInfo in pkgInstaller.getMySessions()) {
-            Log.d(TAG, "pkg " + sessionInfo.appPackageName + " $sessionInfo" + " isChild " + sessionInfo.hasParentSessionId() + " isMulti  " + sessionInfo.isMultiPackage)
+            Log.d(
+                TAG,
+                "pkg " + sessionInfo.appPackageName + " $sessionInfo" + " isChild " + sessionInfo.hasParentSessionId() + " isMulti  " + sessionInfo.isMultiPackage
+            )
 
             if (!sessionInfo.isCommitted || sessionInfo.isMultiPackage) {
                 // multi-package sessions sometimes get stuck and never complete, likely due to an
@@ -98,7 +100,10 @@ object InstallerSessions {
                 }
             }
 
-            fun addPreviousSession(sessionInfo: PackageInstaller.SessionInfo, state: PackageState?) {
+            fun addPreviousSession(
+                sessionInfo: PackageInstaller.SessionInfo,
+                state: PackageState?
+            ) {
                 check(activePkgInstallerSessionsSemaphore.tryAcquire())
                 val id = sessionInfo.sessionId
                 if (state != null) {
@@ -168,10 +173,8 @@ object InstallerSessions {
     private fun maybeRemoveSession(sessionId: Int): Boolean {
         checkMainThread()
         val state = installerSessionMap[sessionId]
-        if (state == null) {
-            // session is from some other installer or is being abandoned on launch
+            ?: // session is from some other installer or is being abandoned on launch
             return false
-        }
         check(state.pkgInstallerSessionId == sessionId)
         state.pkgInstallerSessionId = PackageInstaller.SessionInfo.INVALID_ID
 

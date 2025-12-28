@@ -356,7 +356,7 @@ object PackageStates : LifecycleEventObserver {
     private val defaultReleaseChannelPrefsKey = appResources.getString(R.string.pref_key_default_release_channel)
 
     private val prefs = getSharedPreferences(R.string.pref_file_settings).also {
-        it.registerOnSharedPreferenceChangeListener { prefs, key ->
+        it?.registerOnSharedPreferenceChangeListener { prefs, key ->
             if (key == defaultReleaseChannelPrefsKey) {
                 defaultReleaseChannel = ReleaseChannel.valueOf(prefs.getString(defaultReleaseChannelPrefsKey, null)!!)
 
@@ -371,8 +371,9 @@ object PackageStates : LifecycleEventObserver {
 
     // TODO: surface in UI
     var defaultReleaseChannel: ReleaseChannel = ReleaseChannel.valueOf(
-        prefs.getString(defaultReleaseChannelPrefsKey, ReleaseChannel.stable.name)!!
-    ); private set
+        prefs?.getString(defaultReleaseChannelPrefsKey, ReleaseChannel.stable.name)!!
+    )
+        private set
 
     // shared prefs name is a leftover from the initial version
     private val preferredReleaseChannelOverrides = getSharedPreferences("app_channel")
@@ -383,7 +384,7 @@ object PackageStates : LifecycleEventObserver {
         val group = state.rPackage.common.group
 
         if (group != null) {
-            preferredReleaseChannelOverrides.edit {
+            preferredReleaseChannelOverrides?.edit {
                 putString(group.name, ch.name)
             }
 
@@ -396,7 +397,7 @@ object PackageStates : LifecycleEventObserver {
             }
 
         } else {
-            preferredReleaseChannelOverrides.edit {
+            preferredReleaseChannelOverrides?.edit {
                 putString(state.pkgName, ch.name)
             }
 
@@ -409,7 +410,7 @@ object PackageStates : LifecycleEventObserver {
     }
 
     fun maybeGetReleaseChannelOverride(name: String): ReleaseChannel? {
-        val ch = preferredReleaseChannelOverrides.getString(name, null)
+        val ch = preferredReleaseChannelOverrides?.getString(name, null)
         if (ch != null) {
             return ReleaseChannel.valueOf(ch)
         }

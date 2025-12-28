@@ -94,7 +94,10 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
 
         val dependencyAdapter = PackageListAdapter(this)
         this.dependencyAdapter = dependencyAdapter
-        dependencyAdapter.setupRecyclerView(views.dependenciesList, setupWindowInsetsListener = false)
+        dependencyAdapter.setupRecyclerView(
+            views.dependenciesList,
+            setupWindowInsetsListener = false
+        )
 
         ViewCompat.setOnApplyWindowInsetsListener(views.detailsScreenInnerLayout) { v, insets ->
             val paddingInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -202,6 +205,7 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                     startActivity(appDetailsIntent(pkgName))
                 }
             }
+
             else -> {}
         }
         val primary = views.primaryActionBtn
@@ -211,16 +215,19 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                     startPackageInstallFromUi(pkgState.rPackage, isUpdate = false, this)
                 }
             }
+
             PackageState.Status.OUT_OF_DATE -> {
                 setAction(primary, R.string.btn_update) {
                     startPackageInstallFromUi(pkgState.rPackage, isUpdate = true, this)
                 }
             }
+
             PackageState.Status.DISABLED -> {
                 setAction(primary, R.string.btn_enable_package) {
                     startActivity(appDetailsIntent(pkgName))
                 }
             }
+
             PackageState.Status.INSTALLING -> {
                 val task = pkgState.installTask
                 setAction(secondary, R.string.cancel) {
@@ -231,6 +238,7 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 secondary.isEnabled = task != null && !task.jobReferenceForMainThread.isCancelled
                 primary.isGone = true
             }
+
             PackageState.Status.UP_TO_DATE -> {
                 val intent = pkgManager.getLaunchIntentForPackage(pkgName)
                 if (intent != null && pkgName != selfPkgName) {
@@ -241,6 +249,7 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                     primary.isGone = true
                 }
             }
+
             PackageState.Status.SHARED_LIBRARY -> {
                 secondary.isGone = true
                 primary.isGone = true
@@ -258,11 +267,8 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
     }
 
     private fun uninstall() {
-        val pkgInfo = pkgState.osPackageInfo
-        if (pkgInfo == null) {
-            // already uninstalled, ignore UI race
-            return
-        }
+        val pkgInfo = pkgState.osPackageInfo ?: // already uninstalled, ignore UI race
+        return
 
         // PackageInstaller ignores version code passed in VersionPackage by most regular callers
         // as of Android 13 QPR1 and may uninstall the wrong version. This may happen if uninstall
@@ -271,8 +277,10 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
         // uninstall the wrong version.
         val versionedPackage = VersionedPackage(pkgState.pkgName, pkgInfo.longVersionCode)
 
-        val intentSender = PkgInstallerStatusReceiver.getIntentSenderForUninstall(pkgName,
-            pkgState.rPackage.label, pkgInfo.getVersionNameOrVersionCode())
+        val intentSender = PkgInstallerStatusReceiver.getIntentSenderForUninstall(
+            pkgName,
+            pkgState.rPackage.label, pkgInfo.getVersionNameOrVersionCode()
+        )
 
         pkgInstaller.uninstall(versionedPackage, intentSender)
     }
@@ -285,11 +293,14 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
                 uninstall()
                 true
             }
+
             R.id.release_channel_dialog -> {
                 findNavController().navigate(
-                    DetailsScreenDirections.actionDetailsScreenToReleaseChannelDialog(pkgState.pkgName))
+                    DetailsScreenDirections.actionDetailsScreenToReleaseChannelDialog(pkgState.pkgName)
+                )
                 true
             }
+
             else -> super.onMenuItemSelected(menuItem)
         }
     }
@@ -317,7 +328,10 @@ class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider 
         fun createPendingIntent(pkgName: String): PendingIntent =
             NavDeepLinkBuilder(appContext).run {
                 setGraph(R.navigation.nav_graph)
-                setDestination(R.id.details_screen, DetailsScreenArgs.Builder(pkgName).build().toBundle())
+                setDestination(
+                    R.id.details_screen,
+                    DetailsScreenArgs.Builder(pkgName).build().toBundle()
+                )
                 setComponentName(componentName<MainActivity>())
                 createPendingIntent()
             }

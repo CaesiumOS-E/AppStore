@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -55,7 +56,6 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicLong
 import java.util.zip.GZIPInputStream
 import javax.net.ssl.HttpsURLConnection.HTTP_OK
-import kotlin.coroutines.coroutineContext
 
 class InstallTask(
     val rPackage: RPackage,
@@ -91,7 +91,7 @@ class InstallTask(
     suspend fun run(): Deferred<PackageInstallerError?> {
         throwIfAppInstallationNotAllowed()
 
-        job = coroutineContext.job
+        job = currentCoroutineContext().job
 
         val sessionId = InstallerSessions.createSession(makeSessionParams(), packageState)
         var shouldAbandonSession = true
@@ -387,7 +387,7 @@ class InstallTask(
                 // see dupToPfd comment to see why dup is even needed
                 uncompressedFd.dupToPfd().use {
                     // there's no public variant of getPackageArchiveInfo() that accepts a file descriptor
-                    val pkgInfo = pkgManager.getPackageArchiveInfo("/proc/self/fd/${it.getFd()}", 0L)!!
+                    val pkgInfo = pkgManager.getPackageArchiveInfo("/proc/self/fd/${it?.getFd()}", 0L)!!
 
                     // enforce that packages that declare that they don't have code declare it in their
                     // AndroidManifest too. OS won't run any code from packages that have hasCode="false"
@@ -503,7 +503,7 @@ class InstallTask(
                 throw UnsupportedOperationException("Multi-package sessions aren't supported properly by Android 12 for unprivileged installers")
             }
 
-            val job = coroutineContext.job
+            val job = currentCoroutineContext().job
 
             var shouldAbandonSession = true
             val parentSessionId = InstallerSessions.createMultiPackageSession()

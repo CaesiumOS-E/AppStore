@@ -42,7 +42,8 @@ class ErrorDialog : DialogFragment() {
     }
 
     companion object {
-        fun createArgs(template: ErrorTemplate) = ErrorDialogArgs.Builder(template).build().toBundle()
+        fun createArgs(template: ErrorTemplate) =
+            ErrorDialogArgs.Builder(template).build().toBundle()
 
         fun createPendingDialog(template: ErrorTemplate) =
             PendingDialog(R.id.error_dialog, createArgs(template))

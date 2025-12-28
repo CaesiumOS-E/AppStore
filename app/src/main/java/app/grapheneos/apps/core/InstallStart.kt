@@ -45,8 +45,10 @@ fun startPackageInstallFromUi(pkg: RPackage, isUpdate: Boolean, fragment: Fragme
 }
 
 @Throws(InstallerBusyException::class, DependencyResolutionException::class)
-fun startPackageInstall(pkg: RPackage, params: InstallParams,
-                        callerFragment: Fragment? = null): Deferred<Deferred<PackageInstallerError?>> {
+fun startPackageInstall(
+    pkg: RPackage, params: InstallParams,
+    callerFragment: Fragment? = null
+): Deferred<Deferred<PackageInstallerError?>> {
     val dependencies = getMissingDependencies(pkg, forUpdate = params.isUpdate)
 
     val packagesToInstall: List<RPackage> = if (dependencies.isEmpty()) {
@@ -62,8 +64,10 @@ fun startPackageInstall(pkg: RPackage, params: InstallParams,
     }
 
     if (packagesToInstall.size == 1 && isPrivilegedInstaller && params.isUserInitiated
-            && !params.isUpdate && callerFragment != null) {
-        val pkgInfo = InstallTask.findPackage(pkg.packageName, pkg.versionCode, pkg.common.validCertDigests)
+        && !params.isUpdate && callerFragment != null
+    ) {
+        val pkgInfo =
+            InstallTask.findPackage(pkg.packageName, pkg.versionCode, pkg.common.validCertDigests)
         if (pkgInfo != null && pkgInfo.isSystemPackage()) {
             // This is a system package that is not installed in the current user. Installing it
             // using the regular method will fail on GrapheneOS because update of a system package to
@@ -102,30 +106,39 @@ fun startPackageInstall(pkg: RPackage, params: InstallParams,
 }
 
 // Assumes that dependencies were already resolved
-private fun startInstallTaskInner(pkgs: List<RPackage>, params: InstallParams,
-        callbackBeforeCommit: (suspend () -> Unit)? = null): Deferred<Deferred<PackageInstallerError?>> {
+private fun startInstallTaskInner(
+    pkgs: List<RPackage>, params: InstallParams,
+    callbackBeforeCommit: (suspend () -> Unit)? = null
+): Deferred<Deferred<PackageInstallerError?>> {
     checkMainThread()
 
     val resConfig = appResources.configuration
 
     val tasks: List<InstallTask> = pkgs.map { pkg ->
         val apks = pkg.collectNeededApks(resConfig)
-        InstallTask(pkg, PackageStates.getPackageState(pkg.packageName), apks, params, callbackBeforeCommit)
+        InstallTask(
+            pkg,
+            PackageStates.getPackageState(pkg.packageName),
+            apks,
+            params,
+            callbackBeforeCommit
+        )
     }
 
     val isAddedToListOfBusyPackages = AtomicBoolean()
     val packageNames = pkgs.map { it.packageName }
 
-    val deferred: Deferred<Deferred<PackageInstallerError?>> = CoroutineScope(Dispatchers.IO).async {
-        updateListOfBusyPackages(true, packageNames)
-        isAddedToListOfBusyPackages.set(true)
+    val deferred: Deferred<Deferred<PackageInstallerError?>> =
+        CoroutineScope(Dispatchers.IO).async {
+            updateListOfBusyPackages(true, packageNames)
+            isAddedToListOfBusyPackages.set(true)
 
-        if (tasks.size == 1) {
-            tasks[0].run()
-        } else {
-            InstallTask.multiInstall(tasks)
+            if (tasks.size == 1) {
+                tasks[0].run()
+            } else {
+                InstallTask.multiInstall(tasks)
+            }
         }
-    }
 
     fun removeFromListOfBusyPackages(pkgInstallerResult: Deferred<PackageInstallerError?>?) {
         if (isAddedToListOfBusyPackages.get()) {
@@ -188,7 +201,7 @@ private fun handleInstallTaskError(tasks: List<InstallTask>, throwable: Throwabl
         Notifications.builder(Notifications.CH_PACKAGE_DOWLOAD_FAILED).apply {
             setSmallIcon(R.drawable.ic_error)
             setContentTitle(R.string.notif_download_failed)
-            setContentText(tasks.map { it.rPackage.label }.joinToString())
+            setContentText(tasks.joinToString { it.rPackage.label })
             setContentIntent(DetailsScreen.createPendingIntent(tasks.last().rPackage.packageName))
         }
     }
@@ -345,9 +358,11 @@ private val updateListOfBusyPackagesMethod: Method? by lazy {
     }
 
     try {
-        pkgManager.javaClass.getDeclaredMethod("updateListOfBusyPackages",
-            java.lang.Boolean.TYPE, java.util.List::class.java)
-    } catch (ignored: ReflectiveOperationException) {
+        pkgManager.javaClass.getDeclaredMethod(
+            "updateListOfBusyPackages",
+            java.lang.Boolean.TYPE, java.util.List::class.java
+        )
+    } catch (_: ReflectiveOperationException) {
         null
     }
 }

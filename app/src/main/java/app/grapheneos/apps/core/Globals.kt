@@ -17,7 +17,6 @@ import app.grapheneos.apps.ApplicationImpl
 import app.grapheneos.apps.util.hasSystemFeature
 import kotlinx.coroutines.sync.Semaphore
 import java.io.File
-import java.util.concurrent.Executor
 
 @SuppressLint("StaticFieldLeak") // application context is a singleton
 val appContext: Context = ApplicationImpl.baseAppContext!!
@@ -25,9 +24,6 @@ val appContext: Context = ApplicationImpl.baseAppContext!!
 val mainLooper: Looper = appContext.mainLooper
 val mainThread: Thread = mainLooper.thread
 val mainHandler = Handler(mainLooper)
-
-// use only if API requires an Executor, mainHandler.post() has less overhead than mainExecutor.execute()
-val mainExecutor: Executor = appContext.mainExecutor
 
 // application Resources. Use only when component resources are not available
 // (eg Activity resources may have a different configuration than app resources)
@@ -37,10 +33,10 @@ val selfPkgName: String = appContext.packageName
 val pkgManager: PackageManager = appContext.packageManager
 val pkgInstaller: PackageInstaller = pkgManager.packageInstaller
 val isPrivilegedInstaller = appContext.checkSelfPermission(Manifest.permission.INSTALL_PACKAGES) ==
-    PackageManager.PERMISSION_GRANTED
+        PackageManager.PERMISSION_GRANTED
 
 val canUpdateDisabledPackages = Build.VERSION.SDK_INT >= 34 ||
-    hasSystemFeature("grapheneos.package_update_preserves_package_enabled_setting")
+        hasSystemFeature("grapheneos.package_update_preserves_package_enabled_setting")
 
 val notificationManager: NotificationManager = appContext.getSystemService()!!
 

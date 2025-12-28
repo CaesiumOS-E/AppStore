@@ -3,7 +3,6 @@ package org.grapheneos.tls;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 
@@ -47,13 +46,13 @@ public class ModernTLSSocketFactory extends SSLSocketFactory {
 
     @Override
     public Socket createSocket(final String host, final int port)
-            throws IOException, UnknownHostException {
+            throws IOException {
         return configureSocket(wrapped.createSocket(host, port));
     }
 
     @Override
     public Socket createSocket(final String host, final int port, final InetAddress localHost,
-            final int localPort) throws IOException, UnknownHostException {
+            final int localPort) throws IOException {
         return configureSocket(wrapped.createSocket(host, port, localHost, localPort));
     }
 

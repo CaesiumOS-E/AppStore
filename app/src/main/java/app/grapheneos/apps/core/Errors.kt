@@ -25,7 +25,7 @@ abstract class ErrorTemplate : Parcelable {
     abstract fun message(ctx: Context): CharSequence
 
     protected fun appendDetailsPrefix(ctx: Context, b: StringBuilder) {
-        if (b.length != 0) {
+        if (b.isNotEmpty()) {
             b.append("\n\n")
         }
         b.appendRes(ctx, R.string.error_details_prefix)
@@ -43,7 +43,7 @@ abstract class InstallErrorBase : ErrorTemplate() {
 
     override fun message(ctx: Context) = StringBuilder().run {
         val pie = pkgInstallerError()
-        append(ctx.getString(msgPrefix(), pie.request.packages.map { it.label }.joinToString()))
+        append(ctx.getString(msgPrefix(), pie.request.packages.joinToString { it.label }))
         uiErrorMessage(ctx)?.let {
             append(": ")
             append(it)
@@ -87,6 +87,7 @@ class UninstallError(val pie: PackageInstallerError) : InstallErrorBase() {
         return when (pie.status) {
             PackageManagerConstants.DELETE_FAILED_USER_RESTRICTED ->
                 ctx.getString(R.string.err_msg_uninstall_restricted)
+
             else -> null
         }
     }
@@ -104,7 +105,8 @@ private fun networkErrorResStringOrZero(e: Throwable) = when (e) {
 }
 
 @Parcelize
-class RepoUpdateError(val throwable: Throwable, val wasUpdateManuallyRequested: Boolean) : ErrorTemplate() {
+class RepoUpdateError(val throwable: Throwable, val wasUpdateManuallyRequested: Boolean) :
+    ErrorTemplate() {
     override fun titleResource() = if (wasUpdateManuallyRequested)
         R.string.unable_to_fetch_app_list else R.string.app_update_check_failed
 
@@ -113,6 +115,7 @@ class RepoUpdateError(val throwable: Throwable, val wasUpdateManuallyRequested: 
         is SocketTimeoutException,
         is UnknownHostException ->
             false
+
         else -> true
     }
 
@@ -139,9 +142,12 @@ class DownloadError(val pkgLabels: List<String>, val throwable: Throwable) : Err
         when (throwable) {
             is UserRestrictionException ->
                 return appResources.getString(R.string.download_error_user_restriction)
+
             is PackagesBusyException ->
-                return appResources.getQuantityString(R.plurals.download_error_packages_busy,
-                    throwable.packageNames.size)
+                return appResources.getQuantityString(
+                    R.plurals.download_error_packages_busy,
+                    throwable.packageNames.size
+                )
         }
         return null
     }
@@ -175,13 +181,17 @@ class InstallerBusyError(val pkgName: String, val requestedPkgName: String) : Er
         R.string.err_title_dep_is_installing
 
     override fun message(ctx: Context) =
-        ctx.getString(R.string.err_msg_pkg_is_installing,
-            PackageStates.maybeGetPackageLabel(pkgName) ?: pkgName)
+        ctx.getString(
+            R.string.err_msg_pkg_is_installing,
+            PackageStates.maybeGetPackageLabel(pkgName) ?: pkgName
+        )
 }
 
 @Parcelize
-class MissingDependencyError(val dependantPkgName: String, val dependencyPkgName: String,
-                             val dependencyMinVersion: Long, val reason: Int) : ErrorTemplate() {
+class MissingDependencyError(
+    val dependantPkgName: String, val dependencyPkgName: String,
+    val dependencyMinVersion: Long, val reason: Int
+) : ErrorTemplate() {
 
     constructor(dependant: String, dep: Dependency, reason: Int) :
             this(dependant, dep.packageName, dep.minVersion, reason)
@@ -198,18 +208,32 @@ class MissingDependencyError(val dependantPkgName: String, val dependencyPkgName
     override fun message(ctx: Context): CharSequence {
         checkMainThread()
         val dependant = PackageStates.maybeGetPackageLabel(dependantPkgName) ?: dependantPkgName
-        val dependency = (PackageStates.maybeGetPackageLabel(dependencyPkgName) ?: dependencyPkgName) +
-                (if (dependencyMinVersion != 0L) " >= $dependencyMinVersion" else "")
+        val dependency =
+            (PackageStates.maybeGetPackageLabel(dependencyPkgName) ?: dependencyPkgName) +
+                    (if (dependencyMinVersion != 0L) " >= $dependencyMinVersion" else "")
 
         return when (reason) {
             REASON_MISSING_IN_REPO ->
-                ctx.getString(R.string.err_msg_dependency_resolution_dep_missing_in_repo,
-                    dependant, dependency)
+                ctx.getString(
+                    R.string.err_msg_dependency_resolution_dep_missing_in_repo,
+                    dependant, dependency
+                )
+
             REASON_DEPENDENCY_DISABLED_BEFORE_INSTALL,
             REASON_DEPENDENCY_DISABLED_AFTER_INSTALL ->
-                ctx.getString(R.string.err_msg_dependency_resolution_dep_disabled, dependant, dependency)
+                ctx.getString(
+                    R.string.err_msg_dependency_resolution_dep_disabled,
+                    dependant,
+                    dependency
+                )
+
             REASON_DEPENDENCY_UNINSTALLED_AFTER_INSTALL ->
-                ctx.getString(R.string.err_msg_dependency_resolution_dep_not_installed, dependant, dependency)
+                ctx.getString(
+                    R.string.err_msg_dependency_resolution_dep_not_installed,
+                    dependant,
+                    dependency
+                )
+
             else -> error("")
         }
     }

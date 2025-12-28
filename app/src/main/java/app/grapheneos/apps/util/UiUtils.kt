@@ -13,7 +13,7 @@ fun StringBuilder.appendRes(ctx: Context, @StringRes ref: Int) {
 }
 
 fun TextView.maybeSetText(text: CharSequence) {
-    if (text.equals(getText())) {
+    if (text == getText()) {
         return
     }
     setText(text)

@@ -53,7 +53,8 @@ class PackageState(val pkgName: String, val id: Long) {
     fun getDownloadSizeUiString(): String {
         cachedDownloadSize?.let { return it }
 
-        val size = rPackage.collectNeededApks(appResources.configuration).sumOf { it.compressedSize }
+        val size =
+            rPackage.collectNeededApks(appResources.configuration).sumOf { it.compressedSize }
         Formatter.formatShortFileSize(appContext, size).let {
             cachedDownloadSize = it
             return it
@@ -70,14 +71,22 @@ class PackageState(val pkgName: String, val id: Long) {
         when (status()) {
             Status.NOT_INSTALLED ->
                 return getDownloadSizeUiString()
+
             Status.SHARED_LIBRARY ->
                 return ctx.getString(R.string.pkg_status_shared_library, getDownloadSizeUiString())
+
             Status.OUT_OF_DATE ->
-                return ctx.getString(R.string.pkg_status_update_available, getDownloadSizeUiString())
+                return ctx.getString(
+                    R.string.pkg_status_update_available,
+                    getDownloadSizeUiString()
+                )
+
             Status.DISABLED ->
                 return ctx.getString(R.string.pkg_status_disabled)
+
             Status.UP_TO_DATE ->
                 return ctx.getString(R.string.pkg_status_installed)
+
             Status.INSTALLING -> {
                 val installTask = this.installTask
                 if (installTask == null) {
@@ -122,9 +131,10 @@ class PackageState(val pkgName: String, val id: Long) {
                 }
 
                 val ref = if (installTask.params.isUpdate) R.string.pkg_status_downloading_update
-                    else R.string.pkg_status_downloading
+                else R.string.pkg_status_downloading
                 val percent = ((progress.toDouble() / total.toDouble()) * 100.0).toInt()
-                return ctx.getString(ref, percent,
+                return ctx.getString(
+                    ref, percent,
                     Formatter.formatShortFileSize(ctx, installTask.downloadTotal)
                 )
             }
@@ -148,10 +158,7 @@ class PackageState(val pkgName: String, val id: Long) {
             return Status.SHARED_LIBRARY
         }
 
-        val pi = osPackageInfo
-        if (pi == null) {
-            return Status.NOT_INSTALLED
-        }
+        val pi = osPackageInfo ?: return Status.NOT_INSTALLED
 
         val ai = pi.applicationInfo
         if (!canUpdateDisabledPackages && ai?.enabled == false) {

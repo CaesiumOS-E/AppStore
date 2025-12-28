@@ -16,7 +16,6 @@ import app.grapheneos.apps.core.PackageState
 import app.grapheneos.apps.core.startPackageInstall
 import app.grapheneos.apps.core.pkgManager
 import app.grapheneos.apps.util.getApplicationInfo
-import app.grapheneos.apps.util.getSharedPreferences
 import app.grapheneos.apps.util.maybeGetParcelable
 import app.grapheneos.apps.util.toInt
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +42,7 @@ class RpcProvider : ContentProvider() {
                 }
                 return null
             }
+
             else -> throw IllegalArgumentException()
         }
     }
@@ -52,7 +52,11 @@ class RpcProvider : ContentProvider() {
 
         // allow preinstalled packages to trigger updates of noCode packages that explicitly allow it
 
-        if (pkgManager.getApplicationInfo(callingPackage, 0L).flags and ApplicationInfo.FLAG_SYSTEM == 0) {
+        if (pkgManager.getApplicationInfo(
+                callingPackage,
+                0L
+            ).flags and ApplicationInfo.FLAG_SYSTEM == 0
+        ) {
             Log.d(TAG, "$callingPackage is not preinstalled")
             return false
         }
@@ -78,7 +82,7 @@ class RpcProvider : ContentProvider() {
 
         if (repoUpdateError != null) {
             Log.d(TAG, "unable to update repo", repoUpdateError.throwable)
-            return false;
+            return false
         }
 
         if (pkgState.status() != PackageState.Status.OUT_OF_DATE) {
@@ -114,9 +118,21 @@ class RpcProvider : ContentProvider() {
     }
 
     override fun onCreate(): Boolean = true
-    override fun query(uri: Uri, projection: Array<String>?, selection: String?, selectionArgs: Array<String>?, sortOrder: String?): Cursor? = null
+    override fun query(
+        uri: Uri,
+        projection: Array<String>?,
+        selection: String?,
+        selectionArgs: Array<String>?,
+        sortOrder: String?
+    ): Cursor? = null
+
     override fun getType(uri: Uri): String? = null
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int = 0
-    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int = 0
+    override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        selectionArgs: Array<String>?
+    ): Int = 0
 }

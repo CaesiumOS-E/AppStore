@@ -47,22 +47,31 @@ android {
         versionCode = 34
         versionName = versionCode.toString()
 
-        buildConfigField(String::class.java.name, "REPO_BASE_URL",
-            "\"${System.getenv("REPO_BASE_URL") ?: "https://apps.grapheneos.org"}\"")
+        buildConfigField(
+            String::class.java.name, "REPO_BASE_URL",
+            "\"${System.getenv("REPO_BASE_URL") ?: "https://apps.grapheneos.org"}\""
+        )
 
-        buildConfigField(String::class.java.name, "REPO_PUBLIC_KEY", "\"${
+        buildConfigField(
+            String::class.java.name, "REPO_PUBLIC_KEY", "\"${
                 System.getenv("REPO_PUBLIC_KEY") ?: "RWQtZwEu1br1lMh911L3yPOs97cQb9LOks/ALBbqGl21ul695ocWR/ir"
-            }\"")
+            }\""
+        )
 
-        buildConfigField(String::class.java.name, "REPO_KEY_VERSION",
-            "\"${System.getenv("REPO_KEY_VERSION") ?: "0"}\"")
+        buildConfigField(
+            String::class.java.name, "REPO_KEY_VERSION",
+            "\"${System.getenv("REPO_KEY_VERSION") ?: "0"}\""
+        )
     }
 
     buildTypes {
         getByName("release") {
             isShrinkResources = true
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (useKeystoreProperties) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -83,11 +92,13 @@ android {
     }
 
     packaging {
-        resources.excludes.addAll(listOf(
+        resources.excludes.addAll(
+            listOf(
                 "META-INF/versions/*/OSGI-INF/MANIFEST.MF",
                 "org/bouncycastle/pqc/**.properties",
                 "org/bouncycastle/x509/**.properties",
-            ))
+            )
+        )
     }
 }
 

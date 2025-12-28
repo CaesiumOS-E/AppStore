@@ -2,12 +2,10 @@ package app.grapheneos.apps.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.ContextMenu
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.MenuProvider
 import androidx.core.view.isInvisible
@@ -41,9 +39,11 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
 
         views.swipeRefreshContainer.apply {
             setProgressBackgroundColorSchemeColor(
-                MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface))
+                MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface)
+            )
             setColorSchemeColors(
-                MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+                MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+            )
         }
 
         views.swipeRefreshContainer.setOnRefreshListener {
@@ -67,7 +67,7 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
                                 val error = job.await()
                                 onRepoUpdateResult(error)
                             }
-                        } catch (e: TimeoutCancellationException) {
+                        } catch (_: TimeoutCancellationException) {
                             views.swipeRefreshContainer.isRefreshing = true
                         } finally {
                             suppressRepoUpdateResultCallback = false
@@ -100,12 +100,13 @@ open class MainScreen : PackageListFragment<MainScreenBinding>(), MenuProvider {
             shownRepoErrorUpdateDialog = true
             ErrorDialog.show(this, error)
         } else if (error.wasUpdateManuallyRequested) {
-            Snackbar.make(views.root, R.string.unable_to_fetch_app_list, Snackbar.LENGTH_SHORT).run {
-                setAction(R.string.snackbar_action_details) { _ ->
-                    ErrorDialog.show(this@MainScreen, error)
+            Snackbar.make(views.root, R.string.unable_to_fetch_app_list, Snackbar.LENGTH_SHORT)
+                .run {
+                    setAction(R.string.snackbar_action_details) { _ ->
+                        ErrorDialog.show(this@MainScreen, error)
+                    }
+                    show()
                 }
-                show()
-            }
         }
     }
 

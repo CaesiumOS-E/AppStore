@@ -1,4 +1,4 @@
-package app.grapheneos.apps.core;
+package app.grapheneos.apps.core
 
 import app.grapheneos.apps.BuildConfig
 import app.grapheneos.apps.util.AtomicFile2
@@ -37,18 +37,22 @@ fun fetchRepo(currentRepo: Repo): Repo {
         }.use { conn ->
             when (conn.v.responseCode) {
                 HTTP_OK -> {
-                    fetchInner(conn.v,
+                    fetchInner(
+                        conn.v,
                         // in case MIN_TIMESTAMP was updated
-                        maxOf(currentRepo.timestamp, MIN_TIMESTAMP))
+                        maxOf(currentRepo.timestamp, MIN_TIMESTAMP)
+                    )
                 }
+
                 HTTP_NOT_MODIFIED -> {
                     currentRepo
                 }
+
                 else -> throwResponseCodeException(conn.v)
             }
         }
     } else {
-        openConnection(null, url, {}).use { conn ->
+        openConnection(null, url) {}.use { conn ->
             if (conn.v.responseCode != HTTP_OK) {
                 throwResponseCodeException(conn.v)
             }
@@ -78,19 +82,17 @@ private fun fetchInner(conn: HttpURLConnection, minTimestamp: Long): Repo {
 
     FileVerifier(PUBLIC_KEY).verifySignature(unverifiedJson, signature)
 
-    val verifiedJson = unverifiedJson
-
-    val repo = Repo(JSONObject(verifiedJson.toString(UTF_8)), eTag)
+    val repo = Repo(JSONObject(unverifiedJson.toString(UTF_8)), eTag)
 
     if (repo.timestamp < minTimestamp) {
         throw GeneralSecurityException("repo downgrade")
     }
 
-    val baos = ByteArrayOutputStream(verifiedJson.size + 100)
+    val baos = ByteArrayOutputStream(unverifiedJson.size + 100)
     DataOutputStream(baos).let {
         it.writeInt(CACHE_FILE_VERSION)
         it.writeString(eTag)
-        it.writeByteArray(verifiedJson)
+        it.writeByteArray(unverifiedJson)
     }
 
     cacheFile.write(baos.toByteArray())

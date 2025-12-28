@@ -295,7 +295,7 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, repo: Repo,
     val source: PackageSource
         get() = common.source
 
-    val label = json.getString("label")
+    val label: String = json.getString("label")
     val versionName = json.opt("versionName") as String? ?: versionCode.toString()
     val description = json.opt("description") as String? ?: common.description
     val releaseNotes = json.opt("releaseNotes") as String?

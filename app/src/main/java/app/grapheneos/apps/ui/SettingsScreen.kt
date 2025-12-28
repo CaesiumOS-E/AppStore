@@ -9,7 +9,8 @@ import app.grapheneos.apps.core.appResources
 class SettingsScreen : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        preferenceManager.sharedPreferencesName = appResources.getString(R.string.pref_file_settings)
+        preferenceManager.sharedPreferencesName =
+            appResources.getString(R.string.pref_file_settings)
         addPreferencesFromResource(R.xml.settings)
     }
 

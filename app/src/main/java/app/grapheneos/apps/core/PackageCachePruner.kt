@@ -110,7 +110,7 @@ private fun removeEmptyDirs(dir: File) {
 }
 
 private fun maybeDeleteV1Files() {
-    if (InternalSettings.file.getBoolean(InternalSettings.KEY_DELETED_v1_FILES, false)) {
+    if (InternalSettings.file?.getBoolean(InternalSettings.KEY_DELETED_v1_FILES, false) == true) {
         return
     }
     File(filesDir, "verified").deleteRecursively()
@@ -118,7 +118,7 @@ private fun maybeDeleteV1Files() {
     File(cacheDir, "temporary").deleteRecursively()
     File(appContext.dataDir, "shared_prefs/metadata.xml").delete()
 
-    InternalSettings.file.edit {
+    InternalSettings.file?.edit {
         putBoolean(InternalSettings.KEY_DELETED_v1_FILES, true)
     }
 }
@@ -126,7 +126,7 @@ private fun maybeDeleteV1Files() {
 private fun statOrNull(path: String): StructStat? {
     return try {
         Os.stat(path)
-    } catch (e: ErrnoException) {
+    } catch (_: ErrnoException) {
         null
     }
 }

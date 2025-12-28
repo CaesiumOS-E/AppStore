@@ -79,7 +79,7 @@ class UpdateCheckJob : JobService() {
         val rPackages = ArrayList<RPackage>()
         rPackageGroups.forEach { it.forEach { rPackages.add(it) } }
 
-        check(rPackages.size >= 1)
+        check(rPackages.isNotEmpty())
 
         val filteredRPackages = rPackages.filter { it.common.showAutoUpdateNotifications }
 
@@ -98,16 +98,22 @@ class UpdateCheckJob : JobService() {
             setSmallIcon(R.drawable.ic_updates_available)
 
             setContentTitle(
-                appResources.getQuantityString(R.plurals.notif_pkg_updates_available_title,
-                rPackages.size, sumSize))
+                appResources.getQuantityString(
+                    R.plurals.notif_pkg_updates_available_title,
+                    rPackages.size, sumSize
+                )
+            )
             if (filteredRPackages.size == 1) {
                 val rpkg = filteredRPackages[0]
                 setContentText(
-                    appResources.getString(R.string.notif_pkg_update_available_text,
-                    rpkg.label, rpkg.versionName))
+                    appResources.getString(
+                        R.string.notif_pkg_update_available_text,
+                        rpkg.label, rpkg.versionName
+                    )
+                )
                 setContentIntent(DetailsScreen.createPendingIntent(rpkg.packageName))
             } else {
-                setContentText(filteredRPackages.map { it.label }.joinToString())
+                setContentText(filteredRPackages.joinToString { it.label })
                 NavDeepLinkBuilder(appContext).run {
                     setGraph(R.navigation.nav_graph)
                     setDestination(R.id.updates_screen)

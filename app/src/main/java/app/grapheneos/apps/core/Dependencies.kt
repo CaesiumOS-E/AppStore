@@ -16,6 +16,7 @@ import kotlin.jvm.Throws
 
 class Dependency(string: String, repo: Repo) {
     val packageName: String
+
     // intentionally not supporting more complex version constraints, they are not needed in practice
     val minVersion: Long
     val flags: Set<Flag>
@@ -54,12 +55,17 @@ class Dependency(string: String, repo: Repo) {
 }
 
 @Throws(DependencyResolutionException::class)
-fun getMissingDependencies(pkg: RPackage, forUpdate: Boolean) = getDependencies(pkg, true, forUpdate)
+fun getMissingDependencies(pkg: RPackage, forUpdate: Boolean) =
+    getDependencies(pkg, true, forUpdate)
 
 @Throws(DependencyResolutionException::class)
-fun getAllDependencies(pkg: RPackage) = getDependencies(pkg, false, false)
+fun getAllDependencies(pkg: RPackage) = getDependencies(pkg, skipPresent = false, forUpdate = false)
 
-private fun getDependencies(pkg: RPackage, skipPresent: Boolean, forUpdate: Boolean): List<RPackage> {
+private fun getDependencies(
+    pkg: RPackage,
+    skipPresent: Boolean,
+    forUpdate: Boolean
+): List<RPackage> {
     checkMainThread()
     val deps = pkg.dependencies
     if (deps.isEmpty()) {
@@ -79,15 +85,25 @@ private fun getDependencies(pkg: RPackage, skipPresent: Boolean, forUpdate: Bool
     visited.add(pkg.packageName)
 
     val result = ArrayList<RPackage>()
-    collectDependencies(pkg.packageName, deps, skipPresent, forUpdate, requireEnabled, visited, result)
+    collectDependencies(
+        pkg.packageName,
+        deps,
+        skipPresent,
+        forUpdate,
+        requireEnabled,
+        visited,
+        result
+    )
     return result
 }
 
-private fun collectDependencies(dependant: String, dependencies: Array<Dependency>,
-                                skipPresent: Boolean, forUpdate: Boolean,
-                                requireEnabled: Boolean,
-                                visited: ArraySet<String>,
-                                result: ArrayList<RPackage>) {
+private fun collectDependencies(
+    dependant: String, dependencies: Array<Dependency>,
+    skipPresent: Boolean, forUpdate: Boolean,
+    requireEnabled: Boolean,
+    visited: ArraySet<String>,
+    result: ArrayList<RPackage>
+) {
     for (dep in dependencies) {
         if (!visited.add(dep.packageName)) {
             continue
@@ -100,8 +116,10 @@ private fun collectDependencies(dependant: String, dependencies: Array<Dependenc
                 continue
             }
 
-            val err = MissingDependencyError(dependant, dep,
-                MissingDependencyError.REASON_MISSING_IN_REPO)
+            val err = MissingDependencyError(
+                dependant, dep,
+                MissingDependencyError.REASON_MISSING_IN_REPO
+            )
             throw DependencyResolutionException(err)
         }
 
@@ -110,15 +128,26 @@ private fun collectDependencies(dependant: String, dependencies: Array<Dependenc
         }
 
         if (matchingVariants.isEmpty()) {
-            val err = MissingDependencyError(dependant, dep,
-                MissingDependencyError.REASON_MISSING_IN_REPO)
+            val err = MissingDependencyError(
+                dependant, dep,
+                MissingDependencyError.REASON_MISSING_IN_REPO
+            )
             throw DependencyResolutionException(err)
         }
 
-        val preferredChannel = PackageStates.getPackageState(dep.packageName).preferredReleaseChannel()
+        val preferredChannel =
+            PackageStates.getPackageState(dep.packageName).preferredReleaseChannel()
         val depPackage = findRPackage(matchingVariants, preferredChannel)
 
-        collectDependencies(dep.packageName, depPackage.dependencies, skipPresent, forUpdate, requireEnabled, visited, result)
+        collectDependencies(
+            dep.packageName,
+            depPackage.dependencies,
+            skipPresent,
+            forUpdate,
+            requireEnabled,
+            visited,
+            result
+        )
 
         if (skipPresent) {
             if (depPackage.common.isSharedLibrary) {
@@ -146,18 +175,21 @@ private fun collectDependencies(dependant: String, dependencies: Array<Dependenc
 
             if (pkgInfo == null) {
                 if (forUpdate && !depPackage.common.isSharedLibrary) {
-                    val err = MissingDependencyError(dependant, dep,
-                        MissingDependencyError.REASON_DEPENDENCY_UNINSTALLED_AFTER_INSTALL)
+                    val err = MissingDependencyError(
+                        dependant, dep,
+                        MissingDependencyError.REASON_DEPENDENCY_UNINSTALLED_AFTER_INSTALL
+                    )
                     throw DependencyResolutionException(err)
                 }
             } else {
                 if (requireEnabled && pkgInfo.applicationInfo?.enabled != true) {
-                    val err = MissingDependencyError(dependant, dep,
+                    val err = MissingDependencyError(
+                        dependant, dep,
                         if (forUpdate)
                             MissingDependencyError.REASON_DEPENDENCY_DISABLED_AFTER_INSTALL
                         else
                             MissingDependencyError.REASON_DEPENDENCY_DISABLED_BEFORE_INSTALL
-                        )
+                    )
                     throw DependencyResolutionException(err)
                 }
 

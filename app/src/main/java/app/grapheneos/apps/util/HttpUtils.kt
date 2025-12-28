@@ -9,7 +9,11 @@ import org.grapheneos.tls.ModernTLSSocketFactory
 
 private val tlsSocketFactory = ModernTLSSocketFactory()
 
-fun openConnection(network: Network?, urlString: String, configure: HttpURLConnection.() -> Unit): ScopedHttpConnection {
+fun openConnection(
+    network: Network?,
+    urlString: String,
+    configure: HttpURLConnection.() -> Unit
+): ScopedHttpConnection {
     val url = URL(urlString)
     val connection = if (network != null) {
         network.openConnection(url)

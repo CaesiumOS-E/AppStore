@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageInstaller
-import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.Log
@@ -31,7 +30,7 @@ import app.grapheneos.apps.util.putParcelable2
 import kotlinx.coroutines.channels.Channel
 import java.util.UUID
 
-class PkgInstallerStatusReceiver: BroadcastReceiver() {
+class PkgInstallerStatusReceiver : BroadcastReceiver() {
 
     companion object {
         const val TAG = "PkgInstallerStatusReceiver"
@@ -51,20 +50,31 @@ class PkgInstallerStatusReceiver: BroadcastReceiver() {
 
         fun getIntentSender(rPackages: List<RPackage>, isUserInitiated: Boolean) =
             getIntentSenderInner(
-                InstallerRequestInfo(rPackages.map { InstallerPackageInfo(it) }.toTypedArray(),
-                    isUserInitiated))
+                InstallerRequestInfo(
+                    rPackages.map { InstallerPackageInfo(it) }.toTypedArray(),
+                    isUserInitiated
+                )
+            )
 
         fun getIntentSenderForUninstall(pkgName: String, pkgLabel: String, versionName: String) =
             getIntentSenderInner(
-                InstallerRequestInfo(arrayOf(InstallerPackageInfo(pkgName, pkgLabel, versionName)),
-                    isUserInitiated = true, isUninstall = true))
+                InstallerRequestInfo(
+                    arrayOf(InstallerPackageInfo(pkgName, pkgLabel, versionName)),
+                    isUserInitiated = true, isUninstall = true
+                )
+            )
 
         private fun getIntentSenderInner(requestInfo: InstallerRequestInfo): IntentSender {
             val intent = intent<PkgInstallerStatusReceiver>().apply {
                 identifier = UUID.randomUUID().toString()
                 replaceExtras(Bundle().apply { putParcelable2(EXTRA_REQUEST_INFO, requestInfo) })
             }
-            return PendingIntent.getBroadcast(appContext, 0, intent, PendingIntent.FLAG_MUTABLE).intentSender
+            return PendingIntent.getBroadcast(
+                appContext,
+                0,
+                intent,
+                PendingIntent.FLAG_MUTABLE
+            ).intentSender
         }
     }
 
@@ -93,8 +103,11 @@ class PkgInstallerStatusReceiver: BroadcastReceiver() {
                 InstallerSessions.installerSessionMap[sessionId!!]
             } ?: return
 
-            Log.d(TAG, "pending user action for session $sessionId, packageName ${pkgState.pkgName}, " +
-                    "status ${pkgState.status()}")
+            Log.d(
+                TAG,
+                "pending user action for session $sessionId, packageName ${pkgState.pkgName}, " +
+                        "status ${pkgState.status()}"
+            )
 
             if (isPrivilegedInstaller) {
                 // bypass the DISALLOW_INSTALL_UNKNOWN_SOURCES user restriction
@@ -164,7 +177,13 @@ class PkgInstallerStatusReceiver: BroadcastReceiver() {
                 Notifications.builder(Notifications.CH_AUTO_UPDATE_UPDATED_PACKAGES).run {
                     setSmallIcon(R.drawable.ic_check)
                     setContentTitle(R.string.notif_auto_update_updated_package_title)
-                    setContentText(appResources.getString(R.string.notif_auto_update_updated_package_text, pkg.label, pkg.versionName))
+                    setContentText(
+                        appResources.getString(
+                            R.string.notif_auto_update_updated_package_text,
+                            pkg.label,
+                            pkg.versionName
+                        )
+                    )
                     setContentIntent(DetailsScreen.createPendingIntent(pkg.pkgName))
                     show(Notifications.generateId())
                 }
@@ -203,7 +222,7 @@ class PkgInstallerStatusReceiver: BroadcastReceiver() {
             Notifications.builder(notifChannel).apply {
                 setSmallIcon(R.drawable.ic_error)
                 setContentTitle(if (request.isUninstall) R.string.uninstall_failed else R.string.notif_installation_failed)
-                setContentText(request.packages.map { it.label }.joinToString())
+                setContentText(request.packages.joinToString { it.label })
                 setContentIntent(DetailsScreen.createPendingIntent(request.packages.last().pkgName))
             }
         }
@@ -217,8 +236,10 @@ class InstallerPackageInfo(
     val versionName: String,
     val shouldShowAutoUpdateNotification: Boolean = true,
 ) : Parcelable {
-    constructor(rPackage: RPackage) : this(rPackage.packageName, rPackage.label,
-        rPackage.versionName, rPackage.common.showAutoUpdateNotifications)
+    constructor(rPackage: RPackage) : this(
+        rPackage.packageName, rPackage.label,
+        rPackage.versionName, rPackage.common.showAutoUpdateNotifications
+    )
 }
 
 @Parcelize

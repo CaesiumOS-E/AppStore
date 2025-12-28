@@ -41,7 +41,7 @@ class PackageDownloadFgService : Service() {
             val remainingStr = Formatter.formatShortFileSize(appContext, remaining)
 
             val title = appResources.getString(R.string.notif_download_in_progress, remainingStr)
-            val text = downloading.map { it.rPackage.label }.joinToString()
+            val text = downloading.joinToString { it.rPackage.label }
 
             Pair(title, text).let {
                 if (it == prevNotifState) {

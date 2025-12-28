@@ -418,8 +418,8 @@ public class PackageManagerConstants {
     /**
      * Deletion failed return code: this is passed to the
      * {IPackageDeleteObserver} if the system failed to delete the package
-     * because the packge is a shared library used by other installed packages.
-     *
+     * because the package is a shared library used by other installed packages.
+     * <p>
      * */
     public static final int DELETE_FAILED_USED_SHARED_LIBRARY = -6;
 

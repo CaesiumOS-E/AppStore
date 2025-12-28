@@ -18,7 +18,7 @@ class AtomicFile2(name: String) {
     private val file = File(filesDir, name)
     private val dirPath: String = filesDir.path
     private val filePath: String = file.path
-    private val tmpFilePath: String = filePath + ".tmp"
+    private val tmpFilePath: String = "$filePath.tmp"
 
     fun read(): ByteArray? {
         if (!file.exists()) {
@@ -41,13 +41,13 @@ class AtomicFile2(name: String) {
         val mode = OsConstants.S_IRUSR or OsConstants.S_IWUSR // 0600
 
         ScopedFileDescriptor(Os.open(tmpFilePath, flags, mode)).use {
-            var written: Int = 0
+            var written = 0
             val len: Int = bytes.size
 
             while (written != len) {
                 val chunkLen: Int = len - written
                 val writeRes: Int = Os.write(it.v, bytes, written, chunkLen)
-                check(writeRes > 0 && writeRes <= chunkLen)
+                check(writeRes in 1..chunkLen)
                 written += writeRes
             }
 

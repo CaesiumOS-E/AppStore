@@ -6,7 +6,6 @@ import android.app.NotificationChannelGroup
 import android.app.NotificationManager
 import android.app.NotificationManager.IMPORTANCE_DEFAULT
 import android.app.NotificationManager.IMPORTANCE_HIGH
-import android.app.NotificationManager.IMPORTANCE_MIN
 import android.service.notification.StatusBarNotification
 import androidx.annotation.StringRes
 import androidx.core.content.edit
@@ -23,7 +22,6 @@ object Notifications {
     private const val FIRST_DYNAMIC_ID = 1000
 
     const val GROUP_AUTO_UPDATE_JOB = "auto_update_job"
-    const val CH_AUTO_UPDATE_ALL_UP_TO_DATE = "auto_update_job_all_up_to_date"
     const val CH_AUTO_UPDATE_UPDATED_PACKAGES = "auto_update_job_updated_pkgs"
     const val CH_AUTO_UPDATE_UPDATES_AVAILABLE = "auto_update_job_updates_available"
     const val CH_AUTO_UPDATE_CONFIRMATION_REQUIRED = "auto_update_job_confirmation_required"
@@ -50,7 +48,10 @@ object Notifications {
         val autoUpdateChannels = listOf(
             ch(CH_AUTO_UPDATE_UPDATES_AVAILABLE, R.string.notif_ch_updates_available),
             ch(CH_AUTO_UPDATE_UPDATED_PACKAGES, R.string.notif_ch_auto_update_updated_packages),
-            ch(CH_AUTO_UPDATE_CONFIRMATION_REQUIRED, R.string.notif_ch_auto_update_confirmation_required),
+            ch(
+                CH_AUTO_UPDATE_CONFIRMATION_REQUIRED,
+                R.string.notif_ch_auto_update_confirmation_required
+            ),
             ch(CH_AUTO_UPDATE_FAILED, R.string.notif_ch_auto_update_failed),
         )
 
@@ -72,7 +73,11 @@ object Notifications {
         manager.createNotificationChannels(channels)
     }
 
-    private fun group(id: String, @StringRes title: Int, channels: List<NotificationChannel>): NotificationChannelGroup {
+    private fun group(
+        id: String,
+        @StringRes title: Int,
+        channels: List<NotificationChannel>
+    ): NotificationChannelGroup {
         val g = NotificationChannelGroup(id, appResources.getText(title))
         channels.forEach {
             it.group = id
@@ -80,8 +85,10 @@ object Notifications {
         return g
     }
 
-    private fun ch(id: String, @StringRes title: Int, importance: Int = NotificationManager.IMPORTANCE_LOW,
-               silent: Boolean = true, group: String? = null): NotificationChannel {
+    private fun ch(
+        id: String, @StringRes title: Int, importance: Int = NotificationManager.IMPORTANCE_LOW,
+        silent: Boolean = true, group: String? = null
+    ): NotificationChannel {
         val c = NotificationChannel(id, appResources.getText(title), importance)
         if (silent) {
             c.setSound(null, null)
@@ -118,23 +125,23 @@ fun Notification.Builder.setContentTitle(@StringRes title: Int) {
     setContentTitle(appResources.getText(title))
 }
 
-fun Notification.Builder.setContentText(@StringRes text: Int) {
-    setContentText(appResources.getText(text))
-}
-
 fun Notification.Builder.show(id: Int) {
     notificationManager.notify(id, this.build())
 }
 
 private fun maybeDeleteV1Channels() {
-    if (InternalSettings.file.getBoolean(InternalSettings.KEY_DELETED_v1_NOTIF_CHANNELS, false)) {
+    if (InternalSettings.file?.getBoolean(
+            InternalSettings.KEY_DELETED_v1_NOTIF_CHANNELS,
+            false
+        ) == true
+    ) {
         return
     }
     val m = notificationManager
     m.deleteNotificationChannelGroup("seamlessUpdateGroup")
     m.deleteNotificationChannelGroup("installationFailedGroup")
 
-    InternalSettings.file.edit {
+    InternalSettings.file?.edit {
         putBoolean(InternalSettings.KEY_DELETED_v1_NOTIF_CHANNELS, true)
     }
 }

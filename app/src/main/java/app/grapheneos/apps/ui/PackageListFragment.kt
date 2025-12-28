@@ -6,7 +6,8 @@ import androidx.viewbinding.ViewBinding
 import app.grapheneos.apps.core.PackageState
 import app.grapheneos.apps.PackageStates
 
-abstract class PackageListFragment<T : ViewBinding> : ViewBindingFragment<T>(), PackageStates.StateListener {
+abstract class PackageListFragment<T : ViewBinding> : ViewBindingFragment<T>(),
+    PackageStates.StateListener {
     protected lateinit var packages: Map<String, PackageState>
         private set
     protected lateinit var listAdapter: PackageListAdapter

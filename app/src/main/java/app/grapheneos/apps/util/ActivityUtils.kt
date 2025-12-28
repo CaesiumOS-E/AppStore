@@ -5,10 +5,8 @@ import android.app.Notification
 import android.content.Intent
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
-import android.util.Log
 import androidx.annotation.IdRes
 import androidx.core.os.postDelayed
-import app.grapheneos.apps.ApplicationImpl
 import app.grapheneos.apps.Notifications
 import app.grapheneos.apps.core.mainHandler
 import app.grapheneos.apps.core.notificationManager
@@ -153,7 +151,7 @@ sealed class PendingAction {
     protected abstract fun execute(activity: MainActivity)
 
     companion object {
-        val KEY_BUNDLE = className<PendingAction>()
+        val KEY_BUNDLE: String = className<PendingAction>()
 
         const val KEY_TYPE = "type"
         const val TYPE_INTENT = 0

@@ -16,23 +16,25 @@ import app.grapheneos.apps.util.getSharedPreferences
 private const val TAG = "AutoUpdatePrefs"
 
 object AutoUpdatePrefs {
-    val KEY_BG_UPDATE_CHECK_ENABLED = appResources.getString(R.string.pref_key_background_update_check)
-    val KEY_JOB_REPEAT_INTERVAL = appResources.getString(R.string.pref_key_background_update_check_interval)
+    val KEY_BG_UPDATE_CHECK_ENABLED =
+        appResources.getString(R.string.pref_key_background_update_check)
+    val KEY_JOB_REPEAT_INTERVAL =
+        appResources.getString(R.string.pref_key_background_update_check_interval)
     val KEY_PKG_AUTO_UPDATE_ENABLED = appResources.getString(R.string.pref_key_auto_update_packages)
-    val KEY_JOB_NETWORK_TYPE = appResources.getString(R.string.pref_key_network_type_for_auto_update_job)
+    val KEY_JOB_NETWORK_TYPE =
+        appResources.getString(R.string.pref_key_network_type_for_auto_update_job)
 
     private val jobScheduler: JobScheduler = appContext.getSystemService()!!
     private val prefs = getSharedPreferences(R.string.pref_file_settings)
 
-    private fun isBackgroundUpdateCheckEnabled() = prefs.getBoolean(
+    private fun isBackgroundUpdateCheckEnabled() = prefs?.getBoolean(
         KEY_BG_UPDATE_CHECK_ENABLED, appResources.getBoolean(R.bool.pref_def_background_update_check))
 
-    private fun isPackageAutoUpdateEnabled() = prefs.getBoolean(
+    private fun isPackageAutoUpdateEnabled() = prefs?.getBoolean(
         KEY_PKG_AUTO_UPDATE_ENABLED, appResources.getBoolean(R.bool.pref_def_auto_update_packages))
 
     private fun getAutoUpdateJobNetworkTypePref(): Int =
-        prefs.getString(KEY_JOB_NETWORK_TYPE, null)?.toInt() ?:
-        appResources.getString(R.string.pref_def_network_type_for_bg_update_job).toInt()
+        prefs?.getString(KEY_JOB_NETWORK_TYPE, null)?.toInt() ?: appResources.getString(R.string.pref_def_network_type_for_bg_update_job).toInt()
 
     private fun getAutoUpdateJobNetworkType(): Int {
         return when (getAutoUpdateJobNetworkTypePref()) {
@@ -43,13 +45,12 @@ object AutoUpdatePrefs {
     }
 
     private fun getUpdateCheckIntervalMillis() =
-        prefs.getString(KEY_JOB_REPEAT_INTERVAL, null)?.toLong() ?:
-        appResources.getString(R.string.pref_def_background_update_check_interval).toLong()
+        prefs?.getString(KEY_JOB_REPEAT_INTERVAL, null)?.toLong() ?: appResources.getString(R.string.pref_def_background_update_check_interval).toLong()
 
     fun isAllowedToAutoUpdateNoCodePackages(): Boolean {
-        return isPackageAutoUpdateEnabled() || prefs.getBoolean(
+        return isPackageAutoUpdateEnabled() == true || prefs?.getBoolean(
             appResources.getString(R.string.pref_key_always_allow_nocode_updates),
-            appResources.getBoolean(R.bool.pref_def_always_allow_noCode_updates))
+            appResources.getBoolean(R.bool.pref_def_always_allow_noCode_updates)) == true
     }
 
     // Auto update is implemented in the following way:
@@ -68,10 +69,10 @@ object AutoUpdatePrefs {
     fun setupJobs() {
         updateJobs()
         // note that listener must be strongly referenced to work
-        prefs.registerOnSharedPreferenceChangeListener(sharedPrefsChangeListener)
+        prefs?.registerOnSharedPreferenceChangeListener(sharedPrefsChangeListener)
     }
 
-    val sharedPrefsChangeListener = SharedPreferences.OnSharedPreferenceChangeListener  { _, key ->
+    val sharedPrefsChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == KEY_BG_UPDATE_CHECK_ENABLED || key == KEY_JOB_NETWORK_TYPE || key == KEY_JOB_REPEAT_INTERVAL) {
             updateJobs()
         }
@@ -83,18 +84,20 @@ object AutoUpdatePrefs {
         val pendingUpdateCheckJob = pendingJobs.find { it.id == JOB_SCHEDULER_JOB_ID_UPDATE_CHECK }
         val pendingAutoUpdateJob = pendingJobs.find { it.id == JOB_SCHEDULER_JOB_ID_AUTO_UPDATE }
 
-        if (!isBackgroundUpdateCheckEnabled()) {
-            if (pendingUpdateCheckJob != null) {
-                jobScheduler.cancel(JOB_SCHEDULER_JOB_ID_UPDATE_CHECK)
-                Log.d(TAG, "update check job cancelled: $pendingUpdateCheckJob")
-            }
+        isBackgroundUpdateCheckEnabled()?.let {
+            if (!it) {
+                if (pendingUpdateCheckJob != null) {
+                    jobScheduler.cancel(JOB_SCHEDULER_JOB_ID_UPDATE_CHECK)
+                    Log.d(TAG, "update check job cancelled: $pendingUpdateCheckJob")
+                }
 
-            if (pendingAutoUpdateJob != null) {
-                jobScheduler.cancel(JOB_SCHEDULER_JOB_ID_AUTO_UPDATE)
-                Log.d(TAG, "auto-update job cancelled: $pendingAutoUpdateJob")
-            }
+                if (pendingAutoUpdateJob != null) {
+                    jobScheduler.cancel(JOB_SCHEDULER_JOB_ID_AUTO_UPDATE)
+                    Log.d(TAG, "auto-update job cancelled: $pendingAutoUpdateJob")
+                }
 
-            return
+                return
+            }
         }
 
         if (pendingAutoUpdateJob?.isPeriodic() == true) {
@@ -116,11 +119,11 @@ object AutoUpdatePrefs {
         }
 
         val jobInfo = JobInfo.Builder(JOB_SCHEDULER_JOB_ID_UPDATE_CHECK, componentName<UpdateCheckJob>()).run {
-            setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            setPersisted(true)
-            setPeriodic(repeatInterval)
-            build()
-        }
+                    setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    setPersisted(true)
+                    setPeriodic(repeatInterval)
+                    build()
+                }
 
         val scheduleRes = jobScheduler.schedule(jobInfo)
         if (scheduleRes == JobScheduler.RESULT_SUCCESS) {
@@ -131,22 +134,24 @@ object AutoUpdatePrefs {
     }
 
     fun maybeScheduleAutoUpdateJob() {
-        if (!isPackageAutoUpdateEnabled()) {
-            return
+        isPackageAutoUpdateEnabled()?.let {
+            if (!it) {
+                return
+            }
         }
 
         val jobInfo = JobInfo.Builder(JOB_SCHEDULER_JOB_ID_AUTO_UPDATE, componentName<AutoUpdateJob>()).run {
-            setRequiredNetworkType(getAutoUpdateJobNetworkType())
-            // As of Android 13, "device is idle" is defined in the following way:
-            // - screen is off (or device is docked) for 31 minutes (+ 5 minutes slop)
-            // - device does not have an active UI projection (eg Android Auto)
-            //
-            // Package is force-stopped when installation starts and remains unusable for the whole duration of
-            // installation, which can take over a minute on GrapheneOS due to the full AOT compilation.
-            setRequiresDeviceIdle(true)
-            setPersisted(true)
-            build()
-        }
+                setRequiredNetworkType(getAutoUpdateJobNetworkType())
+                // As of Android 13, "device is idle" is defined in the following way:
+                // - screen is off (or device is docked) for 31 minutes (+ 5 minutes slop)
+                // - device does not have an active UI projection (eg Android Auto)
+                //
+                // Package is force-stopped when installation starts and remains unusable for the whole duration of
+                // installation, which can take over a minute on GrapheneOS due to the full AOT compilation.
+                setRequiresDeviceIdle(true)
+                setPersisted(true)
+                build()
+            }
 
         val scheduleRes = jobScheduler.schedule(jobInfo)
         if (scheduleRes == JobScheduler.RESULT_SUCCESS) {

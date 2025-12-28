@@ -56,7 +56,7 @@ class PackageListAdapter(val fragment: Fragment) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        PackageListItemBinding.inflate(fragment.layoutInflater, parent,false).let { binding ->
+        PackageListItemBinding.inflate(fragment.layoutInflater, parent, false).let { binding ->
             binding.setOnClickListener(fragment)
             ViewBindingVH(binding)
         }

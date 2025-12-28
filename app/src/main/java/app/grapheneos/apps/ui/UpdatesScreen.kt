@@ -36,7 +36,7 @@ class UpdatesScreen : PackageListFragment<UpdatesScreenBinding>(), MenuProvider 
         createListAdapter(views.updatesList)
 
         views.updateOrCancelAll.setOnClickListener {
-            model.cancelableJobs?.let {
+            model.cancelableJobs?.let { it ->
                 it.forEach { it.cancel() }
                 model.cancelableJobs = null
                 model.updateAllInProgress = false
@@ -54,7 +54,8 @@ class UpdatesScreen : PackageListFragment<UpdatesScreenBinding>(), MenuProvider 
             CoroutineScope(Dispatchers.Main).launch {
                 val outdatedPackageGroups = collectOutdatedPackageGroups()
                 if (outdatedPackageGroups.isNotEmpty()) {
-                    val installParams = InstallParams(network = null, isUserInitiated = true, isUpdate = true)
+                    val installParams =
+                        InstallParams(network = null, isUserInitiated = true, isUpdate = true)
                     val jobs = startPackageUpdate(installParams, outdatedPackageGroups)
                     model.cancelableJobs = jobs
                     PackageStates.dispatchAllStatesChanged()
@@ -105,7 +106,8 @@ class UpdatesScreen : PackageListFragment<UpdatesScreenBinding>(), MenuProvider 
 
             updateCount.apply {
                 isVisible = isListNotEmpty
-                text = resources.getQuantityString(R.plurals.number_of_updates, list.size, list.size)
+                text =
+                    resources.getQuantityString(R.plurals.number_of_updates, list.size, list.size)
             }
 
             updateOrCancelAll.apply {

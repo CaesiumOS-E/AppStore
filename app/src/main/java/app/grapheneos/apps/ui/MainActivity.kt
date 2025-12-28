@@ -15,7 +15,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.navigation.NavController
 import androidx.navigation.NavOptions
-import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.NavigationUI
 import app.grapheneos.apps.NavGraphDirections
@@ -57,7 +56,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(views.root)
-        navController = supportFragmentManager.findFragmentById(R.id.container)!!.findNavController()
+        navController =
+            supportFragmentManager.findFragmentById(R.id.container)!!.findNavController()
         setSupportActionBar(views.toolbar)
 
         // doesn't work properly if setup in onCreate() if activity is recreated
@@ -70,7 +70,10 @@ class MainActivity : AppCompatActivity() {
                 val pkg = intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME) ?: return@let
                 val pkgState = PackageStates.maybeGetPackageState(pkg) ?: return@let
                 val opts = NavOptions.Builder().setPopUpTo(R.id.main_screen, true).build()
-                navController.navigate(NavGraphDirections.actionToDetailsScreen(pkgState.pkgName), opts)
+                navController.navigate(
+                    NavGraphDirections.actionToDetailsScreen(pkgState.pkgName),
+                    opts
+                )
             }
 
             ActivityUtils.maybeAddPendingActionFromIntent(it)
@@ -92,7 +95,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()) {}
+        ActivityResultContracts.RequestPermission()
+    ) {}
 
     @RequiresApi(33)
     private fun maybeAskForNotificationPermission() {
@@ -101,7 +105,11 @@ class MainActivity : AppCompatActivity() {
         if (checkSelfPermission(perm) == PERMISSION_GRANTED) {
             return
         }
-        if (InternalSettings.file.getBoolean(KEY_SUPPRESS_NOTIFICATION_PERMISSION_DIALOG, false)) {
+        if (InternalSettings.file?.getBoolean(
+                KEY_SUPPRESS_NOTIFICATION_PERMISSION_DIALOG,
+                false
+            ) == true
+        ) {
             return
         }
         if (shouldShowRequestPermissionRationale(perm)) {

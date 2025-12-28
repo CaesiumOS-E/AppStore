@@ -12,6 +12,7 @@ import app.grapheneos.apps.autoupdate.AutoUpdatePrefs
 import app.grapheneos.apps.core.notificationManager
 import app.grapheneos.apps.util.ActivityUtils
 import com.google.android.material.color.DynamicColors
+import kotlin.system.exitProcess
 
 class ApplicationImpl : Application(), ActivityLifecycleCallbacks {
     companion object {
@@ -27,9 +28,11 @@ class ApplicationImpl : Application(), ActivityLifecycleCallbacks {
         fun exitIfNotInitialized() {
             if (baseAppContext == null) {
                 // see https://issuetracker.google.com/issues/160946170
-                Log.e(TAG, "custom Application subclass wasn't initialized, " +
-                        "likely due to an Android bug, calling System.exit(1)")
-                System.exit(1)
+                Log.e(
+                    TAG, "custom Application subclass wasn't initialized, " +
+                            "likely due to an Android bug, calling System.exit(1)"
+                )
+                exitProcess(1)
             }
         }
     }

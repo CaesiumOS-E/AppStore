@@ -20,7 +20,8 @@ class SearchScreen : PackageListFragment<SearchScreenBinding>() {
     class SearchScreenVM : ViewModel() {
         var searchQuery = MutableLiveData("")
 
-        private val selectedSourcesSet: EnumSet<PackageSource> = EnumSet.noneOf(PackageSource::class.java)
+        private val selectedSourcesSet: EnumSet<PackageSource> =
+            EnumSet.noneOf(PackageSource::class.java)
 
         val selectedSources = MutableLiveData(selectedSourcesSet)
 
