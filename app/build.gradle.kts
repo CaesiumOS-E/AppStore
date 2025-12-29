@@ -41,7 +41,7 @@ android {
     namespace = "app.grapheneos.apps"
 
     defaultConfig {
-        applicationId = "app.grapheneos.apps"
+        applicationId = "com.jpb.apps"
         minSdk = 31
         targetSdk = 36
         versionCode = 34
