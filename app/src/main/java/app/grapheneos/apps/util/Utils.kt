@@ -26,7 +26,12 @@ fun checkNotMainThread() {
 }
 
 // a variant of kotlin.io.copyTo that checks for job cancellation and publishes progress updates
-fun InputStream.copyTo2(out: OutputStream, job: Job, progress: AtomicLong? = null, bufSize: Int = 16 * 1024): Long {
+fun InputStream.copyTo2(
+    out: OutputStream,
+    job: Job,
+    progress: AtomicLong? = null,
+    bufSize: Int = 16 * 1024
+): Long {
     val buf = ByteArray(bufSize)
     var total = 0L
 
@@ -68,7 +73,7 @@ fun JSONArray.asStringList(): List<String> {
     }
 }
 
-inline fun <K, V> ArrayMap<K, V>.forEachEntry(block : (K, V) -> Unit) {
+inline fun <K, V> ArrayMap<K, V>.forEachEntry(block: (K, V) -> Unit) {
     val len = size
     for (i in 0 until len) {
         block(keyAt(i), valueAt(i))
@@ -79,7 +84,9 @@ fun packageUri(pkgName: String): Uri? = Uri.fromParts("package", pkgName, null)
 
 fun getSharedPreferences(name: String): SharedPreferences? =
     appContext.getSharedPreferences(name, Context.MODE_PRIVATE)
-fun getSharedPreferences(@StringRes name: Int): SharedPreferences? = getSharedPreferences(appResources.getString(name))
+
+fun getSharedPreferences(@StringRes name: Int): SharedPreferences? =
+    getSharedPreferences(appResources.getString(name))
 
 inline fun <reified T> className(): String = T::class.java.name
 inline fun <reified T> simpleName(): String = T::class.java.simpleName

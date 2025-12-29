@@ -6,7 +6,7 @@ import android.net.Network
 import android.util.Log
 import app.grapheneos.apps.ApplicationImpl
 import app.grapheneos.apps.Notifications
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.core.InstallParams
 import app.grapheneos.apps.core.collectOutdatedPackageGroups
 import app.grapheneos.apps.core.startPackageUpdate

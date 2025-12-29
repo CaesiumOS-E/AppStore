@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import app.grapheneos.apps.autoupdate.AutoUpdatePrefs
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.core.notificationManager
 import app.grapheneos.apps.util.ActivityUtils
 import com.google.android.material.color.DynamicColors

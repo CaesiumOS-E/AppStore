@@ -11,7 +11,6 @@ import android.os.Parcelable
 import android.util.Log
 import android.util.SparseArray
 import app.grapheneos.apps.Notifications
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.setContentTitle
 import app.grapheneos.apps.show

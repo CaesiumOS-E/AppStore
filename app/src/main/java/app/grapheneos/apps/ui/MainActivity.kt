@@ -18,7 +18,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.NavigationUI
 import app.grapheneos.apps.NavGraphDirections
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.mainHandler
 import app.grapheneos.apps.databinding.MainActivityBinding

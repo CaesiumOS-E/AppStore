@@ -3,7 +3,6 @@ package app.grapheneos.apps.core
 import android.content.Context
 import android.content.pm.PackageInstaller
 import android.os.Parcelable
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.util.UserRestrictionException
 import app.grapheneos.apps.util.appendRes

@@ -11,7 +11,7 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import app.grapheneos.apps.BuildConfig
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.RepoUpdateError
 import app.grapheneos.apps.core.mainHandler

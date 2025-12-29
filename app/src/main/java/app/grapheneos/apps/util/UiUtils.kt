@@ -1,7 +1,6 @@
 package app.grapheneos.apps.util
 
 import android.content.Context
-import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -21,11 +20,6 @@ fun TextView.maybeSetText(text: CharSequence) {
 
 fun TextView.maybeSetText(text: Int) {
     maybeSetText(context.getText(text))
-}
-
-fun MenuItem.setAvailable(v: Boolean) {
-    isEnabled = v
-    isVisible = v
 }
 
 fun requestKeyboard(v: View) {

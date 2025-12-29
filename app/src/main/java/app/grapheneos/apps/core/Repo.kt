@@ -18,7 +18,6 @@ import androidx.core.util.getOrElse
 import androidx.core.util.keyIterator
 import androidx.core.util.size
 import app.grapheneos.apps.BuildConfig
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.util.asStringList
 import app.grapheneos.apps.util.checkMainThread
@@ -58,7 +57,7 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
                 pkgManager.getPackageInfoOrNull(originalPackage)?.let {
                     val ai = it.applicationInfo
                     if (ai != null && ai.flags and ApplicationInfo.FLAG_SYSTEM != 0) {
-                        renamedPackages.put(manifestPackageName, originalPackage)
+                        renamedPackages[manifestPackageName] = originalPackage
                     }
                 }
             } else {
@@ -85,9 +84,10 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
                 continue
             }
 
-            val res = RPackageContainer(this@Repo, packageName, manifestPackageName, packageContainerJson)
+            val res =
+                RPackageContainer(this@Repo, packageName, manifestPackageName, packageContainerJson)
             if (res.variants.isNotEmpty()) {
-                map.put(packageName, res)
+                map[packageName] = res
             }
         }
 
@@ -116,7 +116,8 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
             val certBase64 = certs.getString(id)
             val certBytes = Base64.decode(certBase64, Base64.DEFAULT)
 
-            val cert = certFactory.generateCertificate(ByteArrayInputStream(certBytes)) as X509Certificate
+            val cert =
+                certFactory.generateCertificate(ByteArrayInputStream(certBytes)) as X509Certificate
 
             if (fim.isAppSourceCertificateTrusted(cert)) {
                 return@run id.toInt()
@@ -153,11 +154,12 @@ class RPackageGroup(val name: String) {
 
 // Contains properties that are common to variants of the package, and the list of variants.
 // Some of the common properties can be overridden in its variants
-class RPackageContainer(val repo: Repo, val packageName: String,
-                        // different from packageName if renamed via the original-package system
-                        val manifestPackageName: String,
-                        json: JSONObject)
-{
+class RPackageContainer(
+    val repo: Repo, val packageName: String,
+    // different from packageName if renamed via the original-package system
+    val manifestPackageName: String,
+    json: JSONObject
+) {
     val description = json.opt("description") as String?
     val source: PackageSource = (json.opt("source") as String?).let {
         if (it != null) {
@@ -169,6 +171,7 @@ class RPackageContainer(val repo: Repo, val packageName: String,
 
     // whether this is a resource-only package. enforced during package installation
     val noCode = json.optBoolean("noCode", false)
+
     // whether to show this package on the main screen
     val isTopLevel = json.optBoolean("isTopLevel", true)
     val showAutoUpdateNotifications = json.optBoolean("showAutoUpdateNotifications", !noCode)
@@ -183,11 +186,11 @@ class RPackageContainer(val repo: Repo, val packageName: String,
 
     // SHA-256 digests of valid signing certificates
     val validCertDigests: Array<ByteArray> =
-            json.getJSONArray("signatures" /* historical name */).asStringList().map {
-        val arr = hexStringToByteArray(it)
-        check(arr.size == (256 / 8))
-        arr
-    }.toTypedArray()
+        json.getJSONArray("signatures" /* historical name */).asStringList().map {
+            val arr = hexStringToByteArray(it)
+            check(arr.size == (256 / 8))
+            arr
+        }.toTypedArray()
 
     val iconUrl: String? = run {
         val iconType = json.opt("iconType") as String?
@@ -280,11 +283,7 @@ private val emptyDependencyArray = emptyArray<Dependency>()
 
 private fun parseDependencies(json: JSONObject, repo: Repo): Array<Dependency>? {
     val arr: JSONArray? = json.optJSONArray("deps2") ?: json.optJSONArray("deps")
-    return if (arr != null) {
-        arr.asStringList().map { Dependency(it, repo) }.toTypedArray()
-    } else {
-        null
-    }
+    return arr?.asStringList()?.map { Dependency(it, repo) }?.toTypedArray()
 }
 
 // "Repo package"
@@ -300,9 +299,11 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, repo: Repo,
     val description = json.opt("description") as String? ?: common.description
     val releaseNotes = json.opt("releaseNotes") as String?
 
-    val dependencies: Array<Dependency> = parseDependencies(json, repo) ?: common.dependencies ?: emptyDependencyArray
+    val dependencies: Array<Dependency> =
+        parseDependencies(json, repo) ?: common.dependencies ?: emptyDependencyArray
 
-    val releaseChannel = ReleaseChannel.valueOf(json.optString("channel", ReleaseChannel.stable.name))
+    val releaseChannel =
+        ReleaseChannel.valueOf(json.optString("channel", ReleaseChannel.stable.name))
 
     val apks: List<Apk> = run {
         val names = json.getJSONArray("apks")
@@ -353,7 +354,7 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, repo: Repo,
 
             when (apk.type) {
                 Apk.Type.UNCONDITIONAL,
-                // unneeded ABI splits are filtered out during repo parsing
+                    // unneeded ABI splits are filtered out during repo parsing
                 Apk.Type.ABI ->
                     res.add(apk)
 
@@ -362,6 +363,7 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, repo: Repo,
                         res.add(apk)
                     }
                 }
+
                 Apk.Type.DENSITY -> {
                     val dpi = when (qualifier) {
                         "ldpi" -> DisplayMetrics.DENSITY_LOW
@@ -429,7 +431,7 @@ class RPackage(val common: RPackageContainer, val versionCode: Long, repo: Repo,
                 val localeManager = localeManager!!
                 val list = try {
                     localeManager.getApplicationLocales(packageName)
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     // getApplicationLocales() is allowed only if we are currently the
                     // installer-of-record for this package. It also could have been racily
                     // uninstalled, which results in an IllegalArgumentException
@@ -473,7 +475,8 @@ class Apk(
         if (separatorIdx < 0) {
             Type.UNCONDITIONAL
         } else {
-            val qualifier = name.substring(separatorIdx + separator.length, name.length - ".apk".length)
+            val qualifier =
+                name.substring(separatorIdx + separator.length, name.length - ".apk".length)
             this.qualifier = qualifier
 
             if (qualifier.endsWith("dpi")) {
@@ -486,7 +489,8 @@ class Apk(
         }
     }
 
-    fun downloadUrl() = "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/$name.gz"
+    fun downloadUrl() =
+        "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/$name.gz"
 
     enum class Type {
         UNCONDITIONAL,
@@ -539,7 +543,11 @@ private class ComplexDependency(string: String) {
     }
 }
 
-private fun checkStaticDeps(json: JSONObject, dependentManifestPkgName: String, repo: Repo): Boolean {
+private fun checkStaticDeps(
+    json: JSONObject,
+    dependentManifestPkgName: String,
+    repo: Repo
+): Boolean {
     json.optJSONArray("supportedDevices")?.asStringList()?.let { devices ->
         if (!devices.contains(Build.DEVICE)) {
             return false
@@ -572,8 +580,10 @@ private fun checkSystemFeatureDep(dep: ComplexDependency): Boolean {
     return dep.check(featureInfo.version.toLong())
 }
 
-private fun checkPackageDep(dep: ComplexDependency, dependentManifestPkgName: String,
-                            repo: Repo, enforceSystemPkg: Boolean = false): Boolean {
+private fun checkPackageDep(
+    dep: ComplexDependency, dependentManifestPkgName: String,
+    repo: Repo, enforceSystemPkg: Boolean = false
+): Boolean {
     val manifestPackageName = dep.lhs
     val packageName = repo.translateManifestPackageName(manifestPackageName)
     val pi = pkgManager.getPackageInfoOrNull(packageName) ?: return false

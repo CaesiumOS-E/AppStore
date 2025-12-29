@@ -8,7 +8,7 @@ import android.util.Log
 import androidx.navigation.NavDeepLinkBuilder
 import app.grapheneos.apps.ApplicationImpl
 import app.grapheneos.apps.Notifications
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.RPackage
 import app.grapheneos.apps.core.RepoUpdateError

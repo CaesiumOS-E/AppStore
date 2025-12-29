@@ -19,7 +19,6 @@ import android.system.OsConstants.SEEK_CUR
 import android.system.OsConstants.S_IRUSR
 import android.system.OsConstants.S_IWUSR
 import android.util.Log
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.core.InstallerSessions.abandonSession
 import app.grapheneos.apps.util.ScopedFileDescriptor
 import app.grapheneos.apps.util.checkMainThread
@@ -105,9 +104,15 @@ class InstallTask(
                 throwIfAppInstallationNotAllowed()
                 job.ensureActive()
 
-                val sessionCompletionChannel = PkgInstallerStatusReceiver.getCompletionChannelForSession(sessionId)
+                val sessionCompletionChannel =
+                    PkgInstallerStatusReceiver.getCompletionChannelForSession(sessionId)
 
-                session.commit(PkgInstallerStatusReceiver.getIntentSender(listOf(rPackage), params.isUserInitiated))
+                session.commit(
+                    PkgInstallerStatusReceiver.getIntentSender(
+                        listOf(rPackage),
+                        params.isUserInitiated
+                    )
+                )
                 shouldAbandonSession = false
 
                 // actual installation is performed by the OS, represent this as Deferred
@@ -161,9 +166,11 @@ class InstallTask(
                                 val downloadName = "${apk.name}.${certId}.fsv_sig"
                                 // OS requires this format for file name that is written into session
                                 val name = "${apk.name}.fsv_sig"
-                                obtainAndWriteV4OrFsvSigSignature(downloadName, name, session,
+                                obtainAndWriteV4OrFsvSigSignature(
+                                    downloadName, name, session,
                                     // fsv_sig signatures are small (typically under 1K) and don't compress well
-                                    disableCompression = true)
+                                    disableCompression = true
+                                )
                             }
                         }
                     }
@@ -185,15 +192,16 @@ class InstallTask(
     }
 
     private suspend fun maybeReuseAvailableApks(session: Session): Boolean {
-        val pkgInfo = findPackage(rPackage.packageName, rPackage.versionCode, rPackage.common.validCertDigests)
+        val pkgInfo = findPackage(
+            rPackage.packageName,
+            rPackage.versionCode,
+            rPackage.common.validCertDigests
+        )
         if (pkgInfo == null) {
             return false
         }
 
-        val appInfo = pkgInfo.applicationInfo
-        if (appInfo == null) {
-            return false
-        }
+        val appInfo = pkgInfo.applicationInfo ?: return false
 
         coroutineScope {
             val splitSourceDirs = appInfo.splitSourceDirs ?: emptyArray<String>()
@@ -201,9 +209,10 @@ class InstallTask(
                 val apkFile = File(apkPath)
                 launch {
                     apkFile.inputStream().use { input ->
-                    session.openWrite(apkFile.name, 0L, apkFile.length()).use { output ->
-                        input.copyTo2(output, job)
-                    }}
+                        session.openWrite(apkFile.name, 0L, apkFile.length()).use { output ->
+                            input.copyTo2(output, job)
+                        }
+                    }
                 }
             }
         }
@@ -211,7 +220,8 @@ class InstallTask(
         return true
     }
 
-    private val apksDir = File(packageCacheDir, "${rPackage.common.packageName}/${rPackage.versionCode}")
+    private val apksDir =
+        File(packageCacheDir, "${rPackage.common.packageName}/${rPackage.versionCode}")
 
     // Note that files in cache dir may be removed by the OS at any time when it is running low
     // on storage space or if another app asks to allocate storage space.
@@ -253,7 +263,7 @@ class InstallTask(
         // Check whether this apk is already partially or fully downloaded
         try {
             Os.open(path, O_RDONLY, 0)
-        } catch (e: ErrnoException) {
+        } catch (_: ErrnoException) {
             null
         }?.let {
             ScopedFileDescriptor(it).use { fd ->
@@ -266,7 +276,7 @@ class InstallTask(
                     return
                 }
 
-                check(curSize < fullSize) { "unexpected size of $path: $curSize, max expected ${fullSize}" }
+                check(curSize < fullSize) { "unexpected size of $path: $curSize, max expected $fullSize" }
 
                 // Copy incomplete apk into a tmp file. Could have renamed apk file into tmp file directly,
                 // but this would make things more complicated and brittle, because rename and write
@@ -298,7 +308,12 @@ class InstallTask(
         }
     }
 
-    private suspend fun obtainAndWriteV4OrFsvSigSignature(downloadName: String, name: String, session: Session, disableCompression: Boolean = false) {
+    private suspend fun obtainAndWriteV4OrFsvSigSignature(
+        downloadName: String,
+        name: String,
+        session: Session,
+        disableCompression: Boolean = false
+    ) {
         val file = File(apksDir, downloadName)
         val path = file.path
 
@@ -312,16 +327,17 @@ class InstallTask(
         // Check whether this signature is already downloaded
         try {
             Os.open(path, O_RDONLY, 0)
-        } catch (e: ErrnoException) {
+        } catch (_: ErrnoException) {
             null
         }?.let {
             ScopedFileDescriptor(it).use { fd ->
                 val fileSize = Os.fstat(fd.v).st_size
 
                 FileInputStream(fd.v).use { inputStream ->
-                session.openWrite(name, 0, fileSize).use { outputStream ->
-                    inputStream.copyTo2(outputStream, job)
-                }}
+                    session.openWrite(name, 0, fileSize).use { outputStream ->
+                        inputStream.copyTo2(outputStream, job)
+                    }
+                }
             }
             return
         }
@@ -331,7 +347,8 @@ class InstallTask(
             val downloadProgress = AtomicLong()
 
             httpDownloadSemaphore.withPermit {
-                val url = "$REPO_BASE_URL/packages/${rPackage.manifestPackageName}/${rPackage.versionCode}/$downloadName"
+                val url =
+                    "$REPO_BASE_URL/packages/${rPackage.manifestPackageName}/${rPackage.versionCode}/$downloadName"
 
                 openConnection(params.network, url) {
                     if (disableCompression) {
@@ -345,9 +362,10 @@ class InstallTask(
                     }
 
                     conn.v.inputStream.use { inputStream ->
-                    FileOutputStream(tmpFd.v).use { outputStream ->
-                        inputStream.copyTo2(outputStream, job, downloadProgress)
-                    }}
+                        FileOutputStream(tmpFd.v).use { outputStream ->
+                            inputStream.copyTo2(outputStream, job, downloadProgress)
+                        }
+                    }
                 }
             }
 
@@ -357,9 +375,10 @@ class InstallTask(
             lseekToStart(tmpFd.v)
 
             FileInputStream(tmpFd.v).use { inputStream ->
-            session.openWrite(name, 0, fileSize).use { outputStream ->
-                inputStream.copyTo2(outputStream, job)
-            }}
+                session.openWrite(name, 0, fileSize).use { outputStream ->
+                    inputStream.copyTo2(outputStream, job)
+                }
+            }
         }
     }
 
@@ -370,12 +389,13 @@ class InstallTask(
 
         makeTemporaryFileDescriptor().use { uncompressedFd ->
             GZIPInputStream(FileInputStream(compressedFd), DEFAULT_BUFFER_SIZE).use { inputStream ->
-            DigestOutputStream(FileOutputStream(uncompressedFd.v), sha256).use { outputStream ->
-                val bytesCopied = inputStream.copyTo2(outputStream, job)
-                if (bytesCopied != apk.size) {
-                    throw GeneralSecurityException("size mismatch for file ${apk.name}")
+                DigestOutputStream(FileOutputStream(uncompressedFd.v), sha256).use { outputStream ->
+                    val bytesCopied = inputStream.copyTo2(outputStream, job)
+                    if (bytesCopied != apk.size) {
+                        throw GeneralSecurityException("size mismatch for file ${apk.name}")
+                    }
                 }
-            }}
+            }
 
             if (!sha256.digest().contentEquals(apk.sha256)) {
                 throw GeneralSecurityException("sha256 mismatch for file ${apk.name}")
@@ -387,7 +407,8 @@ class InstallTask(
                 // see dupToPfd comment to see why dup is even needed
                 uncompressedFd.dupToPfd().use {
                     // there's no public variant of getPackageArchiveInfo() that accepts a file descriptor
-                    val pkgInfo = pkgManager.getPackageArchiveInfo("/proc/self/fd/${it?.getFd()}", 0L)!!
+                    val pkgInfo =
+                        pkgManager.getPackageArchiveInfo("/proc/self/fd/${it?.getFd()}", 0L)!!
 
                     // enforce that packages that declare that they don't have code declare it in their
                     // AndroidManifest too. OS won't run any code from packages that have hasCode="false"
@@ -395,8 +416,10 @@ class InstallTask(
                     if (apk.pkg.common.noCode) {
                         val appInfo = pkgInfo.applicationInfo
                         if (appInfo == null || (appInfo.flags and ApplicationInfo.FLAG_HAS_CODE) != 0) {
-                            throw GeneralSecurityException("${apk.pkg.packageName}: ${apk.name} should have " +
-                                    "hasCode=\"false\" attribute in its AndroidManifest")
+                            throw GeneralSecurityException(
+                                "${apk.pkg.packageName}: ${apk.name} should have " +
+                                        "hasCode=\"false\" attribute in its AndroidManifest"
+                            )
                         }
                     }
 
@@ -405,12 +428,15 @@ class InstallTask(
                     if (apk.pkg.common.isSharedLibrary) {
                         // there's no equivalent public API as of SDK 34
                         @SuppressLint("DiscouragedPrivateApi")
-                        val privateFlagsField = ApplicationInfo::class.java.getDeclaredField("privateFlags")
+                        val privateFlagsField =
+                            ApplicationInfo::class.java.getDeclaredField("privateFlags")
                         val privateFlags = privateFlagsField.get(pkgInfo.applicationInfo) as Int
                         val PRIVATE_FLAG_STATIC_SHARED_LIBRARY = 1 shl 14
                         if ((privateFlags and PRIVATE_FLAG_STATIC_SHARED_LIBRARY) == 0) {
-                            throw GeneralSecurityException("${apk.pkg.packageName}: " +
-                                    "${apk.name} is not a static shared library")
+                            throw GeneralSecurityException(
+                                "${apk.pkg.packageName}: " +
+                                        "${apk.name} is not a static shared library"
+                            )
                         }
                     }
 
@@ -419,14 +445,15 @@ class InstallTask(
             }
 
             FileInputStream(uncompressedFd.v).use { inputStream ->
-            session.openWrite(apk.name, 0, apk.size).use { outputStream ->
-                inputStream.copyTo2(outputStream, job)
-            }}
+                session.openWrite(apk.name, 0, apk.size).use { outputStream ->
+                    inputStream.copyTo2(outputStream, job)
+                }
+            }
         }
     }
 
     private suspend fun download(url: String, fd: FileDescriptor, curSize: Long, fullSize: Long) {
-        check(curSize >= 0L && curSize < fullSize)
+        check(curSize in 0L..<fullSize)
 
         httpDownloadSemaphore.withPermit {
             openConnection(params.network, url) {
@@ -442,9 +469,10 @@ class InstallTask(
                 }
 
                 conn.v.inputStream.use { input ->
-                FileOutputStream(fd).use { output ->
-                    input.copyTo2(output, job, progress = downloadProgress)
-                }}
+                    FileOutputStream(fd).use { output ->
+                        input.copyTo2(output, job, progress = downloadProgress)
+                    }
+                }
             }
         }
     }
@@ -487,6 +515,7 @@ class InstallTask(
         const val STATE_PENDING_INSTALL = 2
 
         private var findPackageMethod: Method? = null
+
         @Volatile
         private var findPackageMethodInited = false
 
@@ -496,8 +525,8 @@ class InstallTask(
             throwIfAppInstallationNotAllowed()
 
             val multiInstallAvailable = Build.VERSION.SDK_INT >= 33
-                // confirmation UI for multi package sessions is broken before Android 13, fixed on GrapheneOS 12.1
-                || (isPrivilegedInstaller && Build.VERSION.SDK_INT == 32)
+                    // confirmation UI for multi package sessions is broken before Android 13, fixed on GrapheneOS 12.1
+                    || (isPrivilegedInstaller && Build.VERSION.SDK_INT == 32)
 
             if (!multiInstallAvailable) {
                 throw UnsupportedOperationException("Multi-package sessions aren't supported properly by Android 12 for unprivileged installers")
@@ -513,7 +542,10 @@ class InstallTask(
                     coroutineScope {
                         tasks.forEach { childTask ->
                             val childSessionParams = childTask.makeSessionParams()
-                            val childSessionId = InstallerSessions.createSession(childSessionParams, childTask.packageState)
+                            val childSessionId = InstallerSessions.createSession(
+                                childSessionParams,
+                                childTask.packageState
+                            )
                             childTask.job = job
                             parentSession.addChildSessionId(childSessionId)
                             launch {
@@ -530,11 +562,14 @@ class InstallTask(
                     job.ensureActive()
                     throwIfAppInstallationNotAllowed()
 
-                    val sessionCompletionChannel = PkgInstallerStatusReceiver.getCompletionChannelForSession(parentSessionId)
+                    val sessionCompletionChannel =
+                        PkgInstallerStatusReceiver.getCompletionChannelForSession(parentSessionId)
 
-                    parentSession.commit(PkgInstallerStatusReceiver.getIntentSender(
-                        tasks.map { it.rPackage },
-                        isUserInitiated = tasks.first().params.isUserInitiated)
+                    parentSession.commit(
+                        PkgInstallerStatusReceiver.getIntentSender(
+                            tasks.map { it.rPackage },
+                            isUserInitiated = tasks.first().params.isUserInitiated
+                        )
                     )
                     shouldAbandonSession = false
 
@@ -553,30 +588,44 @@ class InstallTask(
 
         // Ask the PackageManager to return APKs for this package if it's already installed on this device
         // by another user, its version is >= the requested version, and its cert digests match
-        fun findPackage(packageName: String, minVersion: Long, validCertDigests: Array<ByteArray>): PackageInfo? {
+        fun findPackage(
+            packageName: String,
+            minVersion: Long,
+            validCertDigests: Array<ByteArray>
+        ): PackageInfo? {
             if (!isPrivilegedInstaller) {
                 return null
             }
 
             if (!findPackageMethodInited) {
                 try {
-                    findPackageMethod = pkgManager.javaClass.getDeclaredMethod("findPackage",
-                        String::class.java, java.lang.Long.TYPE, Bundle::class.java)
-                } catch (ignored: ReflectiveOperationException) {}
+                    findPackageMethod = pkgManager.javaClass.getDeclaredMethod(
+                        "findPackage",
+                        String::class.java, java.lang.Long.TYPE, Bundle::class.java
+                    )
+                } catch (_: ReflectiveOperationException) {
+                }
 
                 findPackageMethodInited = true
             }
 
-            val method = findPackageMethod
-            if (method == null) {
-                return null
-            }
+            val method = findPackageMethod ?: return null
 
             val certDigestBundle = Bundle()
             certDigestBundle.putInt("len", validCertDigests.size)
-            validCertDigests.forEachIndexed { i, arr -> certDigestBundle.putByteArray(i.toString(), arr) }
+            validCertDigests.forEachIndexed { i, arr ->
+                certDigestBundle.putByteArray(
+                    i.toString(),
+                    arr
+                )
+            }
 
-            return method.invoke(pkgManager, packageName, minVersion, certDigestBundle) as PackageInfo?
+            return method.invoke(
+                pkgManager,
+                packageName,
+                minVersion,
+                certDigestBundle
+            ) as PackageInfo?
         }
     }
 }

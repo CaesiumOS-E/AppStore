@@ -1,4 +1,4 @@
-package app.grapheneos.apps
+package app.grapheneos.apps.core
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.util.ArrayMap
 import android.util.ArraySet
 import android.util.Log
-import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.os.postDelayed
 import androidx.core.util.isEmpty
@@ -18,12 +17,9 @@ import androidx.core.util.valueIterator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import app.grapheneos.apps.core.appContext
-import app.grapheneos.apps.core.appResources
-import app.grapheneos.apps.core.mainHandler
-import app.grapheneos.apps.core.pkgManager
-import app.grapheneos.apps.core.InstallTask
-import app.grapheneos.apps.core.InstallerSessions
+import app.grapheneos.apps.EXTRA_NOTIFICATION
+import app.grapheneos.apps.PackageDownloadFgService
+import app.grapheneos.apps.R
 import app.grapheneos.apps.core.InstallerSessions.installerSessionMap
 import app.grapheneos.apps.util.ActivityUtils
 import app.grapheneos.apps.util.checkMainThread
@@ -38,14 +34,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import app.grapheneos.apps.core.PackageState
-import app.grapheneos.apps.core.RPackageContainer
-import app.grapheneos.apps.core.ReleaseChannel
-import app.grapheneos.apps.core.Repo
-import app.grapheneos.apps.core.RepoUpdateError
-import app.grapheneos.apps.core.fetchRepo
-import app.grapheneos.apps.core.getCachedRepo
-import app.grapheneos.apps.core.prunePackageCache
 import app.grapheneos.apps.util.getParcelableOrThrow
 import app.grapheneos.apps.util.simpleName
 import kotlinx.coroutines.withContext
@@ -91,7 +79,8 @@ object PackageStates : LifecycleEventObserver {
                         val packageName = intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)!!
                         Log.d(TAG, "app locale change event for $packageName")
                         map[packageName]?.let {
-                            it.pkgSpecificLocales = intent.extras!!.getParcelableOrThrow(Intent.EXTRA_LOCALE_LIST)
+                            it.pkgSpecificLocales =
+                                intent.extras!!.getParcelableOrThrow(Intent.EXTRA_LOCALE_LIST)
                             it.notifyListeners()
                             // TODO install language split immediately if it's available, also handle
                             //  global locale changes
@@ -179,7 +168,10 @@ object PackageStates : LifecycleEventObserver {
         }
     }
 
-    suspend fun requestRepoUpdate(force: Boolean = false, isManuallyRequested: Boolean = false): RepoUpdateError? {
+    suspend fun requestRepoUpdate(
+        force: Boolean = false,
+        isManuallyRequested: Boolean = false
+    ): RepoUpdateError? {
         checkMainThread()
 
         repoUpdateJob?.let {
@@ -263,7 +255,7 @@ object PackageStates : LifecycleEventObserver {
 
         updateDownloadFgServiceState()
 
-        if (installTasks.size != 0 || installerSessionMap.size != 0) {
+        if (installTasks.isNotEmpty() || installerSessionMap.size != 0) {
             scheduleUpdateLoop()
         }
 
@@ -317,11 +309,6 @@ object PackageStates : LifecycleEventObserver {
         }
     }
 
-    fun numberOfInstallTasks(): Int {
-        checkMainThread()
-        return installTasks.size
-    }
-
     private var pendingCachePruning = false
     private var periodicCachePruningScheduled = false
 
@@ -353,12 +340,14 @@ object PackageStates : LifecycleEventObserver {
         }
     }
 
-    private val defaultReleaseChannelPrefsKey = appResources.getString(R.string.pref_key_default_release_channel)
+    private val defaultReleaseChannelPrefsKey =
+        appResources.getString(R.string.pref_key_default_release_channel)
 
     private val prefs = getSharedPreferences(R.string.pref_file_settings).also {
         it?.registerOnSharedPreferenceChangeListener { prefs, key ->
             if (key == defaultReleaseChannelPrefsKey) {
-                defaultReleaseChannel = ReleaseChannel.valueOf(prefs.getString(defaultReleaseChannelPrefsKey, null)!!)
+                defaultReleaseChannel =
+                    ReleaseChannel.valueOf(prefs.getString(defaultReleaseChannelPrefsKey, null)!!)
 
                 map.values.forEach {
                     it.updateRPackage()
@@ -401,7 +390,7 @@ object PackageStates : LifecycleEventObserver {
                 putString(state.pkgName, ch.name)
             }
 
-            state.releaseChannelOverride= ch
+            state.releaseChannelOverride = ch
             state.updateRPackage()
             state.notifyListeners()
         }
@@ -494,7 +483,8 @@ object PackageStates : LifecycleEventObserver {
 
     fun maybeGetPackageState(pkgName: String): PackageState? = map[pkgName]
 
-    fun maybeGetPackageLabel(pkgName: String): String? = maybeGetPackageState(pkgName)?.rPackage?.label
+    fun maybeGetPackageLabel(pkgName: String): String? =
+        maybeGetPackageState(pkgName)?.rPackage?.label
 
     fun getPackageState(pkgName: String): PackageState {
         return map[pkgName] ?: throw IllegalStateException("missing PackageState for $pkgName")

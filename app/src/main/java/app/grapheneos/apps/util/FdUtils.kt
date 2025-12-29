@@ -2,7 +2,6 @@ package app.grapheneos.apps.util
 
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
-import android.system.Int64Ref
 import android.system.Os
 import android.system.OsConstants
 import android.system.OsConstants.EINVAL
@@ -52,7 +51,7 @@ fun sendfile(outFd: FileDescriptor, inFd: FileDescriptor, count: Long) {
     while (written != count) {
         val chunkLen = count - written
         val ret = Os.sendfile(outFd, inFd, null, chunkLen)
-        check(ret > 0 && ret <= chunkLen)
+        check(ret in 1..chunkLen)
         written += ret
     }
 }

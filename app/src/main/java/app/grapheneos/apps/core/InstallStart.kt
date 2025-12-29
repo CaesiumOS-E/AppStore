@@ -6,7 +6,6 @@ import android.util.ArraySet
 import android.util.Log
 import androidx.fragment.app.Fragment
 import app.grapheneos.apps.Notifications
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.setContentTitle
 import app.grapheneos.apps.ui.DetailsScreen

@@ -8,7 +8,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.InstallParams
 import app.grapheneos.apps.core.PackageState

@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import app.grapheneos.apps.core.PackageState
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 
 abstract class PackageListFragment<T : ViewBinding> : ViewBindingFragment<T>(),
     PackageStates.StateListener {

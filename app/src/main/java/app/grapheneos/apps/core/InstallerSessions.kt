@@ -5,7 +5,6 @@ import android.content.pm.PackageInstaller.SessionParams
 import android.util.Log
 import android.util.SparseArray
 import app.grapheneos.apps.BuildConfig
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.util.checkMainThread
 import app.grapheneos.apps.util.checkNotMainThread
 import app.grapheneos.apps.util.getPackageInfoOrNull

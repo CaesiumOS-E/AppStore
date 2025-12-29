@@ -5,7 +5,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.os.LocaleList
 import android.text.format.Formatter
-import app.grapheneos.apps.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.util.appendRes
 

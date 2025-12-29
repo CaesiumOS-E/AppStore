@@ -1,29 +1,25 @@
 package app.grapheneos.apps.ui
 
 import android.app.PendingIntent
-import android.content.pm.PackageInfo
 import android.content.pm.VersionedPackage
 import android.os.Bundle
 import android.text.Html
 import android.text.Spanned
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.MenuItem
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.forEach
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.navigation.NavDeepLinkBuilder
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import app.grapheneos.apps.PackageStates
+import app.grapheneos.apps.core.PackageStates
 import app.grapheneos.apps.R
 import app.grapheneos.apps.core.DependencyResolutionException
 import app.grapheneos.apps.core.PackageState
@@ -45,7 +41,6 @@ import app.grapheneos.apps.util.getVersionNameOrVersionCode
 import app.grapheneos.apps.util.isSystemPackage
 import app.grapheneos.apps.util.isUpdatedSystemPackage
 import app.grapheneos.apps.util.maybeSetText
-import app.grapheneos.apps.util.setAvailable
 
 class DetailsScreen : ViewBindingFragment<DetailsScreenBinding>(), MenuProvider {
     private lateinit var pkgState: PackageState

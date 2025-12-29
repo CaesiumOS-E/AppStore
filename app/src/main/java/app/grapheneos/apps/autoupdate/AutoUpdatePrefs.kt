@@ -28,13 +28,17 @@ object AutoUpdatePrefs {
     private val prefs = getSharedPreferences(R.string.pref_file_settings)
 
     private fun isBackgroundUpdateCheckEnabled() = prefs?.getBoolean(
-        KEY_BG_UPDATE_CHECK_ENABLED, appResources.getBoolean(R.bool.pref_def_background_update_check))
+        KEY_BG_UPDATE_CHECK_ENABLED,
+        appResources.getBoolean(R.bool.pref_def_background_update_check)
+    )
 
     private fun isPackageAutoUpdateEnabled() = prefs?.getBoolean(
-        KEY_PKG_AUTO_UPDATE_ENABLED, appResources.getBoolean(R.bool.pref_def_auto_update_packages))
+        KEY_PKG_AUTO_UPDATE_ENABLED, appResources.getBoolean(R.bool.pref_def_auto_update_packages)
+    )
 
     private fun getAutoUpdateJobNetworkTypePref(): Int =
-        prefs?.getString(KEY_JOB_NETWORK_TYPE, null)?.toInt() ?: appResources.getString(R.string.pref_def_network_type_for_bg_update_job).toInt()
+        prefs?.getString(KEY_JOB_NETWORK_TYPE, null)?.toInt()
+            ?: appResources.getString(R.string.pref_def_network_type_for_bg_update_job).toInt()
 
     private fun getAutoUpdateJobNetworkType(): Int {
         return when (getAutoUpdateJobNetworkTypePref()) {
@@ -45,12 +49,14 @@ object AutoUpdatePrefs {
     }
 
     private fun getUpdateCheckIntervalMillis() =
-        prefs?.getString(KEY_JOB_REPEAT_INTERVAL, null)?.toLong() ?: appResources.getString(R.string.pref_def_background_update_check_interval).toLong()
+        prefs?.getString(KEY_JOB_REPEAT_INTERVAL, null)?.toLong()
+            ?: appResources.getString(R.string.pref_def_background_update_check_interval).toLong()
 
     fun isAllowedToAutoUpdateNoCodePackages(): Boolean {
         return isPackageAutoUpdateEnabled() == true || prefs?.getBoolean(
             appResources.getString(R.string.pref_key_always_allow_nocode_updates),
-            appResources.getBoolean(R.bool.pref_def_always_allow_noCode_updates)) == true
+            appResources.getBoolean(R.bool.pref_def_always_allow_noCode_updates)
+        ) == true
     }
 
     // Auto update is implemented in the following way:
@@ -118,7 +124,9 @@ object AutoUpdatePrefs {
             return
         }
 
-        val jobInfo = JobInfo.Builder(JOB_SCHEDULER_JOB_ID_UPDATE_CHECK, componentName<UpdateCheckJob>()).run {
+        val jobInfo =
+            JobInfo.Builder(JOB_SCHEDULER_JOB_ID_UPDATE_CHECK, componentName<UpdateCheckJob>())
+                .run {
                     setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     setPersisted(true)
                     setPeriodic(repeatInterval)
@@ -140,7 +148,8 @@ object AutoUpdatePrefs {
             }
         }
 
-        val jobInfo = JobInfo.Builder(JOB_SCHEDULER_JOB_ID_AUTO_UPDATE, componentName<AutoUpdateJob>()).run {
+        val jobInfo =
+            JobInfo.Builder(JOB_SCHEDULER_JOB_ID_AUTO_UPDATE, componentName<AutoUpdateJob>()).run {
                 setRequiredNetworkType(getAutoUpdateJobNetworkType())
                 // As of Android 13, "device is idle" is defined in the following way:
                 // - screen is off (or device is docked) for 31 minutes (+ 5 minutes slop)
