@@ -44,8 +44,8 @@ android {
         applicationId = "com.jpb.apps"
         minSdk = 31
         targetSdk = 36
-        versionCode = 34
-        versionName = versionCode.toString()
+        versionCode = 10
+        versionName = "1.0"
 
         buildConfigField(
             String::class.java.name, "REPO_BASE_URL",
