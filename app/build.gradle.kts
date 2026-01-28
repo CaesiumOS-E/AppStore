@@ -117,7 +117,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel:$lifecycleVersion")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion")
 
-    implementation("com.google.android.material:material:1.14.0-alpha08")
+    implementation("com.google.android.material:material:1.14.0-alpha09")
 
     implementation("org.bouncycastle:bcprov-jdk18on:1.83")
 
